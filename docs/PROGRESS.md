@@ -37,7 +37,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 3.5 Web: Nhập điểm (chọn lớp/học kỳ, kiểm tra từng ô, lưu nháp, nộp & khóa)
 - [x] 3.6 API: Xuất Excel bảng điểm (exceljs: tiêu đề, cố định dòng tiêu đề, ô 0–10, cột TB) + file mẫu
 - [x] 3.7 API: Nhập Excel — đọc file, tìm dòng "Mã HS", kiểm tra trước khi nhập, xác nhận ghi + test
-- [ ] 3.8 Web: Hộp hướng dẫn nhập Excel, màn hình "Kiểm tra trước khi nhập"; docs/excel-format.md
+- [x] 3.8 Web: Hộp hướng dẫn nhập Excel, màn hình "Kiểm tra trước khi nhập"; docs/excel-format.md
 - [ ] 3.9 API + Web: Điểm danh theo ngày và tiết
 - [ ] 3.10 API + Web: Lớp chủ nhiệm (danh sách HS, duyệt đơn xin nghỉ)
 - [ ] 3.11 API + Web: Lịch coi thi
@@ -93,6 +93,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (3.5) Ô điểm giữ chuỗi người dùng gõ ("8,5") và chỉ đổi sang số khi lưu; phím Enter xuống ô cùng cột; cảnh báo khi rời trang chưa lưu.
 - (3.6) Dùng exceljs 4.4.0. File xuất: tiêu đề 3 dòng, dòng tiêu đề cột ở dòng 4 cố định (cố định luôn 3 cột STT/Mã/Tên), Data Validation 0–10, cột TB môn là công thức Excel.
 - (3.7) Nhập Excel không lưu trạng thái trên máy chủ: bước kiểm tra (apply=0) và bước xác nhận (apply=1) cùng gửi lại file; khi xác nhận máy chủ kiểm tra lại toàn bộ. Có lỗi ô / mã không thuộc lớp / mã trùng → không cho nhập.
+- (3.8) Giống bản mẫu: ô lỗi và dòng mã sai được BỎ QUA (không chặn cả file); chỉ chặn khi không có điểm nào để nhập. Chỉ nhận .xlsx (bỏ .csv của bản mẫu để một luồng xử lý thống nhất ở máy chủ).
 
 ## Lỗi/việc còn tồn
 
@@ -100,4 +101,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-3.8 — Web: `features/grades/components/ExcelImport.tsx` (hộp hướng dẫn bố cục như prototype .xlg, chọn cách xử lý ô trống, tải file mẫu, chọn file → POST /grade-sheets/import apply=0 → màn "Kiểm tra trước khi nhập" → xác nhận apply=1), nút Xuất Excel (tải blob); gắn vào GradeEntryPage qua prop excelActions; viết `docs/excel-format.md`.
+3.9 — API `apps/api/src/modules/attendance`: GET /attendance/class?classId&date&period (danh sách HS + trạng thái đã ghi), PUT /attendance/class (lưu theo ngày + tiết, chỉ lớp GV dạy, tiết 0 = cả ngày khi GVCN); Web `features/attendance/pages/TeacherAttendancePage.tsx` (chọn lớp, ngày DatePicker, tiết; 4 thẻ đếm; nút trạng thái từng HS; ghi chú; Tất cả có mặt; Lưu); route `/gv/diem-danh`.

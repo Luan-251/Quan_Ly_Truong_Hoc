@@ -131,7 +131,7 @@ export interface GradeImportPreview {
     fullName: string;
     items: { column: string; from: number | null; to: number | null }[];
   }[];
-  /** true nếu có lỗi → không cho xác nhận nhập */
+  /** true nếu không có điểm nào để nhập (ô lỗi, mã sai được bỏ qua) */
   blocked: boolean;
   /** Đã ghi vào CSDL (khi gọi xác nhận) */
   applied: boolean;

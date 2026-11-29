@@ -16,6 +16,7 @@ import { NewsPage } from '@/features/news/pages/NewsPage';
 import { TeacherProfilePage } from '@/features/profile/pages/TeacherProfilePage';
 import { StudentProfilePage } from '@/features/profile/pages/StudentProfilePage';
 import { StudentRemindersPage } from '@/features/reminders/pages/StudentRemindersPage';
+import { ExcelActions } from '@/features/grades/components/ExcelActions';
 import { GradeEntryPage } from '@/features/grades/pages/GradeEntryPage';
 import { StudentResultsPage } from '@/features/grades/pages/StudentResultsPage';
 import { SurveysPage } from '@/features/surveys/pages/SurveysPage';
@@ -47,7 +48,7 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
   },
   TEACHER: {
     'lich-day': <TeacherSchedulePage />,
-    'nhap-diem': <GradeEntryPage />,
+    'nhap-diem': <GradeEntryPage excelActions={(ctx) => <ExcelActions {...ctx} />} />,
     'ho-so': <TeacherProfilePage />,
     'so-lien-lac': <MessagesPage role="TEACHER" />,
     'khao-sat': <SurveysPage role="TEACHER" />,

@@ -330,9 +330,12 @@ export class GradeSheetsService {
       f.kind === 'regular' ? (row.regular[f.index] ?? null) : row[f.kind];
     const nextRows = new Map<string, GradeSheetRow>();
     const changes: GradeImportPreview['changes'] = [];
+    const used = new Set<string>();
     for (const r of parsed.rows) {
       const cur = byCode.get(r.code);
-      if (!cur || (seen.get(r.code)?.length ?? 0) > 1) continue;
+      // Mã không thuộc lớp → bỏ qua dòng; mã trùng → chỉ lấy dòng xuất hiện đầu tiên
+      if (!cur || used.has(r.code)) continue;
+      used.add(r.code);
       const next: GradeSheetRow = { ...cur, regular: [...cur.regular] };
       const items: GradeImportPreview['changes'][number]['items'] = [];
       for (const v of r.values) {
@@ -360,11 +363,12 @@ export class GradeSheetsService {
         .filter((r) => !inFile.has(r.code.toUpperCase()))
         .map((r) => ({ code: r.code, fullName: r.fullName })),
       changes,
-      blocked: parsed.errors.length > 0 || unknownCodes.length > 0 || duplicateCodes.length > 0,
+      // Ô lỗi / dòng sai mã được BỎ QUA (giống bản mẫu); chỉ chặn khi không có gì để nhập
+      blocked: changes.length === 0,
       applied: false,
     };
     if (!apply) return preview;
-    if (preview.blocked) throw new BadRequestException('File còn lỗi, chưa thể nhập');
+    if (preview.blocked) throw new BadRequestException('Không có điểm nào cần thay đổi');
     if (nextRows.size) {
       await this.save(user, {
         ...key,
