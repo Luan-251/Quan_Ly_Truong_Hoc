@@ -8,3 +8,7 @@ export function useStudentProfile() {
 export function useRequestProfileUpdate() {
   return useMutation({ mutationFn: profileApi.requestUpdate });
 }
+
+export function useTeacherProfile() {
+  return useQuery({ queryKey: ['profile', 'teacher'], queryFn: profileApi.teacher });
+}

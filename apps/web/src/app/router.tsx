@@ -13,6 +13,7 @@ import { StudentExamsPage } from '@/features/exams/pages/StudentExamsPage';
 import { StudentFeesPage } from '@/features/fees/pages/StudentFeesPage';
 import { MessagesPage } from '@/features/messages/pages/MessagesPage';
 import { NewsPage } from '@/features/news/pages/NewsPage';
+import { TeacherProfilePage } from '@/features/profile/pages/TeacherProfilePage';
 import { StudentProfilePage } from '@/features/profile/pages/StudentProfilePage';
 import { StudentRemindersPage } from '@/features/reminders/pages/StudentRemindersPage';
 import { StudentResultsPage } from '@/features/grades/pages/StudentResultsPage';
@@ -42,7 +43,12 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
     'khao-sat': <SurveysPage role="STUDENT" />,
     'tin-tuc': <NewsPage role="STUDENT" />,
   },
-  TEACHER: {},
+  TEACHER: {
+    'ho-so': <TeacherProfilePage />,
+    'so-lien-lac': <MessagesPage role="TEACHER" />,
+    'khao-sat': <SurveysPage role="TEACHER" />,
+    'tin-tuc': <NewsPage role="TEACHER" />,
+  },
   ADMIN: {},
 };
 

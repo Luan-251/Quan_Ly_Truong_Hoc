@@ -53,6 +53,33 @@ export class SchoolContextService {
     return teacher;
   }
 
+  /**
+   * Kiểm tra giáo viên có dạy (hoặc chủ nhiệm) lớp này trong năm học hiện tại không.
+   * Đây là quy tắc "giáo viên chỉ thấy lớp mình dạy" — 403 nếu không.
+   */
+  async assertTeacherOfClass(teacherId: string, classId: string) {
+    const year = await this.currentYear();
+    const cls = await this.prisma.class.findFirst({
+      where: {
+        id: classId,
+        schoolYearId: year.id,
+        OR: [{ assignments: { some: { teacherId } } }, { homeroomTeacherId: teacherId }],
+      },
+    });
+    if (!cls) throw new ForbiddenException('Bạn không dạy lớp này');
+    return cls;
+  }
+
+  /** Lớp chủ nhiệm của giáo viên (năm học hiện tại), 403 nếu không chủ nhiệm lớp nào. */
+  async requireHomeroomClass(teacherId: string) {
+    const year = await this.currentYear();
+    const cls = await this.prisma.class.findFirst({
+      where: { homeroomTeacherId: teacherId, schoolYearId: year.id },
+    });
+    if (!cls) throw new ForbiddenException('Bạn không chủ nhiệm lớp nào');
+    return cls;
+  }
+
   /** id các lớp (năm học hiện tại) mà giáo viên được phân công dạy hoặc chủ nhiệm. */
   async teacherClassIds(teacherId: string, schoolYearId: string): Promise<string[]> {
     const classes = await this.prisma.class.findMany({

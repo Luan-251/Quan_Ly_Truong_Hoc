@@ -30,7 +30,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ### GĐ3 — Giáo viên
 
-- [ ] 3.1 API: helper giáo viên hiện tại + kiểm tra "chỉ thấy lớp mình dạy"; `GET /teachers/me`
+- [x] 3.1 API: helper giáo viên hiện tại + kiểm tra "chỉ thấy lớp mình dạy"; `GET /teachers/me`
 - [ ] 3.2 API + Web: Trang chủ giáo viên (theo các lớp đang dạy)
 - [ ] 3.3 API + Web: Lịch dạy Tuần / Tháng
 - [ ] 3.4 API: Bảng điểm (danh sách bảng điểm của GV, xem, lưu nháp, nộp & khóa) + test
@@ -88,6 +88,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (2.12) Tab Tài khoản chỉ có đổi mật khẩu; bỏ các nút gạt nhận thông báo / phiên đăng nhập của bản mẫu vì chưa có chức năng thật phía máy chủ (tránh nút giả). Yêu cầu cập nhật hồ sơ lưu bảng ProfileUpdateRequest, quản trị duyệt ở GĐ4.
 - (2.13) Không vẽ mã QR giả (bản mẫu có QR minh họa) vì QR không quét được sẽ gây hiểu nhầm; hiện thông tin chuyển khoản mẫu. Học sinh bấm “Tôi đã chuyển khoản” → trạng thái "Chờ đối soát" (FeeStatus.PENDING), chỉ quản trị xác nhận "Đã nộp".
 - (2.14) Quyền nhắn tin kiểm tra ở backend: HS ↔ GV dạy/chủ nhiệm lớp + quản trị; GV ↔ HS lớp mình dạy, GV cùng tổ, quản trị; luôn được trả lời người đã nhắn cho mình. Màu nền nhạt dùng color-mix vì màu Tailwind lấy từ biến CSS không hỗ trợ /opacity.
+- (3.1) Sổ liên lạc / Khảo sát / Tin tức của giáo viên dùng chung trang với học sinh (truyền role).
 
 ## Lỗi/việc còn tồn
 
@@ -95,4 +96,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-3.1 — API: `GET /teachers/me` (module `apps/api/src/modules/teachers`: hồ sơ GV, lớp dạy, lớp chủ nhiệm), helper kiểm tra GV dạy lớp (`SchoolContextService.assertTeacherOfClass`); Web: `features/profile/pages/TeacherProfilePage.tsx` dùng ProfileView; route `/gv/ho-so`.
+3.2 — API `GET /dashboard/teacher` trong `apps/api/src/modules/dashboard` (số tiết tuần, buổi coi thi tuần, nhắc nhở đã gửi chưa xem, ĐTB môn từng lớp theo học kỳ, % đã nhập điểm, tiến độ giảng dạy); Web `features/dashboard/pages/TeacherHomePage.tsx`, HomePage chọn theo vai trò.
