@@ -1,4 +1,5 @@
 @import './theme.css';
+@import './timetable.css';
 
 @tailwind base;
 @tailwind components;

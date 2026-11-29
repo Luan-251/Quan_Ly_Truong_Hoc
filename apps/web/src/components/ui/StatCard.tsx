@@ -1,0 +1,47 @@
+import type { ReactNode } from 'react';
+import { cn } from '@/lib/cn';
+import { Icon, type IconName } from './Icon';
+
+export type Tone = 'pri' | 'green' | 'amber' | 'red' | 'purple' | 'cyan' | 'mut';
+
+/** Thẻ số liệu: biểu tượng màu + nhãn + giá trị lớn. */
+export function StatCard({
+  icon,
+  label,
+  value,
+  tone = 'pri',
+  valueClassName,
+}: {
+  icon: IconName;
+  label: ReactNode;
+  value: ReactNode;
+  tone?: Tone;
+  valueClassName?: string;
+}) {
+  return (
+    <section className="flex min-w-0 items-center gap-3.5 rounded-[10px] border border-line bg-card px-5 py-4">
+      <span
+        className="grid h-11 w-11 flex-none place-items-center rounded-[10px]"
+        style={{
+          color: `var(--${tone})`,
+          background: `color-mix(in srgb, var(--${tone}) 15%, transparent)`,
+        }}
+      >
+        <Icon name={icon} size={22} />
+      </span>
+      <div className="min-w-0">
+        <div className="text-xs text-mut">{label}</div>
+        <div className={cn('num text-[26px] font-bold leading-tight', valueClassName)}>{value}</div>
+      </div>
+    </section>
+  );
+}
+
+/** Cặp nhãn – giá trị trên một dòng: "Lớp: 11A3" */
+export function KeyValue({ label, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div className="text-mut">
+      {label}: <b className="font-semibold text-txt">{value}</b>
+    </div>
+  );
+}
