@@ -136,3 +136,12 @@ export interface ClassDetail extends ClassBrief {
   /** TB tạm tính của lớp học kỳ hiện tại */
   average: number | null;
 }
+
+export interface CourseItem {
+  id: string;
+  name: string;
+  description: string | null;
+  startDate: DateKey;
+  endDate: DateKey;
+  studentCount: number;
+}

@@ -103,3 +103,47 @@ export const lessonResetSchema = z.object({
   weeks: z.number().int().min(1).max(25).default(1),
 });
 export type LessonResetInput = z.infer<typeof lessonResetSchema>;
+
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Giờ dạng HH:MM');
+
+export const semesterUpdateSchema = z
+  .object({ startDate: dateKeyStr, endDate: dateKeyStr })
+  .refine((v) => v.startDate < v.endDate, {
+    path: ['endDate'],
+    message: 'Ngày kết thúc phải sau ngày bắt đầu',
+  });
+export type SemesterUpdateInput = z.infer<typeof semesterUpdateSchema>;
+
+/** Giờ bắt đầu 9 tiết; mỗi tiết `minutes` phút */
+export const periodsUpdateSchema = z.object({
+  minutes: z.number().int().min(30).max(60).default(45),
+  starts: z.array(hhmm).length(9),
+});
+export type PeriodsUpdateInput = z.infer<typeof periodsUpdateSchema>;
+
+export const holidayInputSchema = z
+  .object({
+    name: z.string().trim().min(3, 'Cần nhập tên').max(150),
+    startDate: dateKeyStr,
+    endDate: dateKeyStr,
+    type: z.enum(['HOLIDAY', 'EVENT']),
+    scope: z.string().trim().min(2).max(50).default('Toàn trường'),
+  })
+  .refine((v) => v.startDate <= v.endDate, {
+    path: ['endDate'],
+    message: 'Ngày kết thúc phải sau ngày bắt đầu',
+  });
+export type HolidayInput = z.infer<typeof holidayInputSchema>;
+
+export const courseInputSchema = z
+  .object({
+    name: z.string().trim().min(3).max(100),
+    description: optionalText(200),
+    startDate: dateKeyStr,
+    endDate: dateKeyStr,
+  })
+  .refine((v) => v.startDate < v.endDate, {
+    path: ['endDate'],
+    message: 'Ngày kết thúc phải sau ngày bắt đầu',
+  });
+export type CourseInput = z.infer<typeof courseInputSchema>;
