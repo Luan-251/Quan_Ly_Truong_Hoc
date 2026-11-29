@@ -10,6 +10,7 @@ import { ComingSoonPage } from '@/features/dashboard/pages/ComingSoonPage';
 import { NotFoundPage } from '@/features/dashboard/pages/NotFoundPage';
 import { StudentAttendancePage } from '@/features/attendance/pages/StudentAttendancePage';
 import { StudentExamsPage } from '@/features/exams/pages/StudentExamsPage';
+import { StudentProfilePage } from '@/features/profile/pages/StudentProfilePage';
 import { StudentResultsPage } from '@/features/grades/pages/StudentResultsPage';
 import { StudentTimetablePage } from '@/features/timetable/pages/StudentTimetablePage';
 import { GuestOnly, RequireAuth, RequireRole } from './guards';
@@ -29,6 +30,7 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
     'ket-qua': <StudentResultsPage />,
     'lich-thi': <StudentExamsPage />,
     'chuyen-can': <StudentAttendancePage />,
+    'ho-so': <StudentProfilePage />,
   },
   TEACHER: {},
   ADMIN: {},

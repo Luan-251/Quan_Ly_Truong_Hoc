@@ -16,6 +16,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ExamsModule } from './modules/exams/exams.module';
+import { ProfileRequestsModule } from './modules/profile-requests/profile-requests.module';
 import { RemindersModule } from './modules/reminders/reminders.module';
 import { GradesModule } from './modules/grades/grades.module';
 import { SchoolYearsModule } from './modules/school-years/school-years.module';
@@ -53,6 +54,7 @@ import { UsersModule } from './modules/users/users.module';
     ExamsModule,
     AttendanceModule,
     DashboardModule,
+    ProfileRequestsModule,
   ],
   controllers: [AppController],
   providers: [

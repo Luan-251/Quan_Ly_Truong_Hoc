@@ -21,7 +21,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 2.9 API + Web: Trang chủ học sinh (thông tin, nhắc nhở chưa xem, số tiết + buổi thi trong tuần, lối tắt, biểu đồ theo học kỳ, tiến độ năm học, môn đang học)
 - [x] 2.10 API + Web: Lịch thi (sắp tới / đã thi, đếm ngày)
 - [x] 2.11 API + Web: Chuyên cần (lịch tháng, thống kê, gửi đơn xin nghỉ)
-- [ ] 2.12 API + Web: Hồ sơ cá nhân (tabs, đổi mật khẩu, yêu cầu cập nhật)
+- [x] 2.12 API + Web: Hồ sơ cá nhân (tabs, đổi mật khẩu, yêu cầu cập nhật)
 - [ ] 2.13 API + Web: Học phí & khoản thu (tổng, bảng, mã QR chuyển khoản mẫu)
 - [ ] 2.14 API + Web: Sổ liên lạc (hội thoại, gửi tin, tin nhắn mới)
 - [ ] 2.15 API + Web: Nhắc nhở (lọc, đánh dấu đã xem, số chưa xem trên sidebar/topbar)
@@ -85,6 +85,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (2.6) Tuần/tháng đang xem lưu trên URL (?xem=thang&ngay=...) để nút Quay lại giữ đúng vị trí. Cài @playwright/test 1.65.1 (gói mới, không nâng major) để chụp ảnh kiểm tra trình duyệt và làm e2e ở GĐ5.
 - (2.8) Cột "Nhận xét của giáo viên" theo từng môn trong bản mẫu thay bằng chip Đánh giá (Tốt/Khá/Đạt) tính từ TB môn, vì CSDL không lưu nhận xét từng môn; nhận xét GVCN lấy từ StudentEvaluation.
 - (2.10) Số báo danh tính từ thứ tự trong sổ (theo tên): kiểm tra tại lớp "11A3-1", thi tập trung "110301" (khối-lớp-thứ tự) vì CSDL không lưu SBD.
+- (2.12) Tab Tài khoản chỉ có đổi mật khẩu; bỏ các nút gạt nhận thông báo / phiên đăng nhập của bản mẫu vì chưa có chức năng thật phía máy chủ (tránh nút giả). Yêu cầu cập nhật hồ sơ lưu bảng ProfileUpdateRequest, quản trị duyệt ở GĐ4.
 
 ## Lỗi/việc còn tồn
 
@@ -92,4 +93,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-2.12 — API: `POST /profile-update-requests` (module students hoặc mới `profile-requests`), `GET /teachers/me` để sau; Web `features/profile/pages/ProfilePage.tsx` (thẻ trái avatar, tabs Thông tin chung / Học tập / Tài khoản với đổi mật khẩu dùng ChangePasswordForm có sẵn, modal Yêu cầu cập nhật); route `/hs/ho-so`.
+2.13 — API `apps/api/src/modules/fees` (GET /fees/me?schoolYearId=, POST /fees/report-transfer {feeIds} → PENDING); Web `features/fees/pages/StudentFeesPage.tsx` (3 thẻ tổng, bảng khoản thu, modal QR chuyển khoản); route `/hs/hoc-phi`.
