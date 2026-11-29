@@ -14,7 +14,7 @@ Giao diện chuẩn theo bản mẫu đã duyệt: [`docs/prototype/index.html`]
 
 - [x] **GĐ1** — Khung monorepo, công cụ chất lượng, CI, Docker, schema + seed, đăng nhập + phân quyền, layout + sidebar theo vai trò, theme Tối/Sáng
 - [x] **GĐ2** — Trang Học sinh ([báo cáo](docs/reports/GD2.md))
-- [ ] GĐ3 — Trang Giáo viên (nhập điểm + Excel)
+- [x] **GĐ3** — Trang Giáo viên, nhập điểm + Excel ([báo cáo](docs/reports/GD3.md))
 - [ ] GĐ4 — Trang Quản trị (điều chỉnh lịch)
 - [ ] GĐ5 — Hoàn thiện, e2e Playwright, tài liệu
 - [ ] GĐ6 — App Android/iOS (Capacitor)
@@ -93,7 +93,19 @@ học phí, khảo sát. Mọi học sinh khác có mã dạng `HS2026xxx` (kh�
 4. **Chuyên cần** → _Gửi đơn xin nghỉ_ (gõ ngày dd/mm/yyyy hoặc chọn từ lịch).
 5. **Sổ liên lạc**, **Nhắc nhở** (số đỏ trên menu giảm khi xem), **Khảo sát**, **Tin tức**, **Học phí** (_Thanh toán_ → _Tôi đã chuyển khoản_ → "Chờ đối soát").
 
-Các trang của Giáo viên và Quản trị hiện là trang “đang xây dựng” — sẽ làm ở GĐ3–GĐ4.
+## Thử nhanh Giai đoạn 3 (Giáo viên)
+
+Đăng nhập `GV0412` (cô Trần Thu Hà) rồi thử:
+
+1. **Nhập điểm** → chọn "Lớp 11A3 · Hóa học": gõ `11` vào một ô (viền đỏ), gõ `8,5` (hợp lệ, TB tự tính) → _Lưu nháp_.
+2. **Nhập từ Excel** → _Tải file mẫu_ → mở file, điền điểm (thử một ô `11`) → kéo thả file vào hộp → xem màn
+   **Kiểm tra trước khi nhập** → _Nhập N điểm_. Định dạng file: [docs/excel-format.md](docs/excel-format.md).
+3. **Xuất Excel**: file có dòng tiêu đề cố định, ô điểm chỉ nhận 0–10, cột TB môn là công thức.
+4. _Nộp & khóa điểm_ → bảng điểm chỉ xem, không sửa / không nhập Excel được nữa.
+5. **Điểm danh** (chọn ngày, tiết), **Lớp chủ nhiệm** (duyệt đơn xin nghỉ, rèn luyện), **Gửi nhắc nhở** cho lớp 11A3 →
+   đăng nhập `HS2025113` thấy nhắc nhở mới.
+
+Các trang Quản trị hiện là trang “đang xây dựng” — sẽ làm ở GĐ4.
 
 ## Lệnh thường dùng
 

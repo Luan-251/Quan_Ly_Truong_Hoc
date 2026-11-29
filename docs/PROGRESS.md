@@ -4,7 +4,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Giai đoạn hiện tại
 
-**GĐ3 — Toàn bộ trang Giáo viên** (GĐ2 xong — xem docs/reports/GD2.md)
+**GĐ4 — Toàn bộ trang Quản trị** (GĐ2, GĐ3 xong — xem docs/reports/)
 
 ## Checklist
 
@@ -42,7 +42,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 3.10 API + Web: Lớp chủ nhiệm (danh sách HS, duyệt đơn xin nghỉ)
 - [x] 3.11 API + Web: Lịch coi thi
 - [x] 3.12 API + Web: Gửi nhắc nhở; Sổ liên lạc / Khảo sát / Tin tức / Hồ sơ cho giáo viên
-- [ ] 3.13 Kiểm tra cuối GĐ3, báo cáo `docs/reports/GD3.md`
+- [x] 3.13 Kiểm tra cuối GĐ3, báo cáo `docs/reports/GD3.md`
 
 ### GĐ4 — Quản trị
 
@@ -103,7 +103,8 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 - (GĐ2) Gói JS web > 500 kB → chia nhỏ theo trang (React.lazy) ở GĐ5.
 - (3.10) Chưa có Ban cán sự lớp / Ghi chú GVCN (cần thêm bảng nếu muốn).
+- (GĐ3) Điện thoại: thẻ số liệu 1 cột hơi dài, trang điểm danh dài → tối ưu ở GĐ5.
 
 ## Bước tiếp theo
 
-3.13 — Kiểm tra cuối GĐ3: lint/format/typecheck/test/build; chụp các trang /gv/* máy tính + điện thoại; viết `docs/reports/GD3.md`; README thêm "Thử nhanh GĐ3"; tắt dev server.
+4.1 — API `GET /dashboard/admin` (sĩ số HS/GV/lớp, tỷ lệ chuyên cần hôm nay, bảng điểm đã nộp / tổng, yêu cầu chờ duyệt (đơn cập nhật hồ sơ, học phí chờ đối soát), hoạt động gần đây từ AuditLog, phân bố HS theo khối); Web `features/admin/pages/AdminDashboardPage.tsx`, HomePage chọn theo vai trò ADMIN. Trước đó đọc bản mẫu PAGES['qt-home'] (docs/prototype/index.html ~dòng 855–890).
