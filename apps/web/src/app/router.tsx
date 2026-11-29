@@ -18,6 +18,7 @@ import { StudentProfilePage } from '@/features/profile/pages/StudentProfilePage'
 import { StudentRemindersPage } from '@/features/reminders/pages/StudentRemindersPage';
 import { StudentResultsPage } from '@/features/grades/pages/StudentResultsPage';
 import { SurveysPage } from '@/features/surveys/pages/SurveysPage';
+import { TeacherSchedulePage } from '@/features/timetable/pages/TeacherSchedulePage';
 import { StudentTimetablePage } from '@/features/timetable/pages/StudentTimetablePage';
 import { GuestOnly, RequireAuth, RequireRole } from './guards';
 import { AppLayout } from './layouts/AppLayout';
@@ -44,6 +45,7 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
     'tin-tuc': <NewsPage role="STUDENT" />,
   },
   TEACHER: {
+    'lich-day': <TeacherSchedulePage />,
     'ho-so': <TeacherProfilePage />,
     'so-lien-lac': <MessagesPage role="TEACHER" />,
     'khao-sat': <SurveysPage role="TEACHER" />,
