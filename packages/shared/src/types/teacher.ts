@@ -182,3 +182,18 @@ export interface HomeroomInfo {
   }[];
   leaveRequests: import('./student').LeaveRequestItem[];
 }
+
+/** GET /exams/proctoring — một buổi coi thi của giáo viên */
+export interface ProctorItem {
+  id: string;
+  examId: string;
+  date: DateKey;
+  startTime: string;
+  durationMinutes: number;
+  title: string;
+  subjectName: string;
+  /** "Khối 11" hoặc "Lớp 11A3" */
+  scope: string;
+  room: string | null;
+  done: boolean;
+}

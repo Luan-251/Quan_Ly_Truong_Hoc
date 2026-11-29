@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { toDateKey, todayKey, type ExamItem } from '@school/shared';
+import { toDateKey, todayKey, type ExamItem, type ProctorItem } from '@school/shared';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { SchoolContextService } from '../../common/school/school-context.service';
 
@@ -93,6 +93,36 @@ export class ExamsService {
         candidateNumber: candidateNumber(student.class.name, position, e.classId !== null),
         score: done && e.kind !== 'QUIZ' ? scoreOf(e.subjectId, e.semesterId, e.kind) : null,
         done,
+      };
+    });
+  }
+
+  /** Lịch coi thi của giáo viên đang đăng nhập (năm học hiện tại) */
+  async proctoring(userId: string): Promise<ProctorItem[]> {
+    const teacher = await this.ctx.requireTeacher(userId);
+    const year = await this.ctx.currentYear();
+    const today = todayKey();
+    const rows = await this.prisma.examProctor.findMany({
+      where: {
+        teacherId: teacher.id,
+        exam: { semesterId: { in: year.semesters.map((s) => s.id) } },
+      },
+      include: { exam: { include: { subject: true, class: { select: { name: true } } } } },
+      orderBy: [{ exam: { date: 'asc' } }, { exam: { startTime: 'asc' } }],
+    });
+    return rows.map((p) => {
+      const date = toDateKey(p.exam.date);
+      return {
+        id: p.id,
+        examId: p.examId,
+        date,
+        startTime: p.exam.startTime,
+        durationMinutes: p.exam.durationMinutes,
+        title: p.exam.title,
+        subjectName: p.exam.subject.name,
+        scope: p.exam.class ? `Lớp ${p.exam.class.name}` : `Khối ${p.exam.grade ?? ''}`,
+        room: p.room ?? p.exam.room,
+        done: date < today,
       };
     });
   }

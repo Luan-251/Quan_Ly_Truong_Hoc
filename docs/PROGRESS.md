@@ -40,7 +40,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 3.8 Web: Hộp hướng dẫn nhập Excel, màn hình "Kiểm tra trước khi nhập"; docs/excel-format.md
 - [x] 3.9 API + Web: Điểm danh theo ngày và tiết
 - [x] 3.10 API + Web: Lớp chủ nhiệm (danh sách HS, duyệt đơn xin nghỉ)
-- [ ] 3.11 API + Web: Lịch coi thi
+- [x] 3.11 API + Web: Lịch coi thi
 - [ ] 3.12 API + Web: Gửi nhắc nhở; Sổ liên lạc / Khảo sát / Tin tức / Hồ sơ cho giáo viên
 - [ ] 3.13 Kiểm tra cuối GĐ3, báo cáo `docs/reports/GD3.md`
 
@@ -96,6 +96,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (3.8) Giống bản mẫu: ô lỗi và dòng mã sai được BỎ QUA (không chặn cả file); chỉ chặn khi không có điểm nào để nhập. Chỉ nhận .xlsx (bỏ .csv của bản mẫu để một luồng xử lý thống nhất ở máy chủ).
 - (3.9) Điểm danh lưu cả trạng thái Có mặt (để biết đã điểm danh); trang HS chỉ hiện vắng/muộn. Tiết 0 = cả ngày chỉ GVCN. Không cho điểm danh ngày tương lai. Học sinh vắng mới → tự gửi nhắc nhở.
 - (3.10) Bỏ khung "Ban cán sự lớp" và "Ghi chú GVCN" của bản mẫu vì CSDL chưa có bảng tương ứng (ghi vào việc còn tồn để cân nhắc). Duyệt đơn → tự ghi vắng có phép cả ngày cho các ngày trong đơn + nhắc nhở cho học sinh. Xuất danh sách lớp dạng CSV ở frontend.
+- (3.11) Nhiệm vụ coi thi hiển thị "Giám thị" (bảng ExamProctor chưa có cột nhiệm vụ); đổi lịch coi thi qua Sổ liên lạc thay vì form đề nghị riêng.
 
 ## Lỗi/việc còn tồn
 
@@ -104,4 +105,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-3.11 — API GET /exams/proctoring (lịch coi thi GV từ ExamProctor: ngày, giờ, kỳ thi/môn, khối, phòng, nhiệm vụ, sắp tới/đã xong) trong `apps/api/src/modules/exams`; Web `features/exams/pages/ProctoringPage.tsx` (3 thẻ số liệu, bảng phân công); route `/gv/lich-coi-thi`.
+3.12 — API trong `apps/api/src/modules/reminders`: POST /reminders (GV gửi cho lớp mình dạy / cả các lớp; QT gửi toàn trường/khối/lớp), GET /reminders/sent (đã gửi + đã xem x/y); Web `features/reminders/pages/SendReminderPage.tsx` (soạn: gửi đến, loại, tiêu đề, nội dung, hạn; danh sách đã gửi); route `/gv/gui-nhac-nho`.

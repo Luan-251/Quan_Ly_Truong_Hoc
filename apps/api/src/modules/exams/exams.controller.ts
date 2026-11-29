@@ -16,4 +16,11 @@ export class ExamsController {
   mine(@CurrentUser() user: RequestUser) {
     return this.exams.forStudent(user.id);
   }
+
+  @Get('proctoring')
+  @Roles('TEACHER')
+  @ApiOperation({ summary: 'Lịch coi thi của giáo viên' })
+  proctoring(@CurrentUser() user: RequestUser) {
+    return this.exams.proctoring(user.id);
+  }
 }
