@@ -124,3 +124,15 @@ export interface SubjectRow {
   defaultLesson: 'FLAG_CEREMONY' | 'THEORY' | 'PRACTICE' | 'EXAM' | 'HOLIDAY';
   sortOrder: number;
 }
+
+/** GET /classes/:id */
+export interface ClassDetail extends ClassBrief {
+  assignments: {
+    subjectId: string;
+    subjectName: string;
+    teacherId: string | null;
+    teacherName: string | null;
+  }[];
+  /** TB tạm tính của lớp học kỳ hiện tại */
+  average: number | null;
+}

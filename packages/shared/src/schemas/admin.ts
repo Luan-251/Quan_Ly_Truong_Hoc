@@ -55,3 +55,22 @@ export const assignmentInputSchema = z.object({
   classIds: z.array(z.string().min(1)).max(40),
 });
 export type AssignmentInput = z.infer<typeof assignmentInputSchema>;
+
+/** Sửa thông tin lớp */
+export const classUpdateSchema = z.object({
+  room: optionalText(50),
+  combination: optionalText(100),
+  homeroomTeacherId: z.string().nullable().optional(),
+});
+export type ClassUpdateInput = z.infer<typeof classUpdateSchema>;
+
+/** Sửa môn học */
+export const subjectUpdateSchema = z.object({
+  name: z.string().trim().min(2).max(60),
+  shortName: z.string().trim().min(1).max(20),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Màu dạng #rrggbb'),
+  weeklyPeriods: z.coerce.number().int().min(0).max(10),
+  isScored: z.boolean(),
+  defaultLesson: z.enum(['FLAG_CEREMONY', 'THEORY', 'PRACTICE', 'EXAM', 'HOLIDAY']),
+});
+export type SubjectUpdateInput = z.infer<typeof subjectUpdateSchema>;

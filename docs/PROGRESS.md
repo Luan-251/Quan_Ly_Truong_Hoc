@@ -49,7 +49,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 4.1 API + Web: Bảng điều khiển quản trị
 - [x] 4.2 API + Web: Hồ sơ học sinh (lọc lớp theo khối, thêm/sửa/xóa)
 - [x] 4.3 API + Web: Giáo viên (danh sách, sửa, phân công)
-- [ ] 4.4 API + Web: Lớp & môn (khối → thẻ lớp → chi tiết lớp sửa được; môn học)
+- [x] 4.4 API + Web: Lớp & môn (khối → thẻ lớp → chi tiết lớp sửa được; môn học)
 - [ ] 4.5 API + Web: Thời khóa biểu & buổi học (sửa từng tiết, đổi tiết, dạy bù, dời, hủy)
 - [ ] 4.6 API + Web: Năm học & khóa học (học kỳ, giờ tiết, ngày nghỉ & sự kiện, khóa học)
 - [ ] 4.7 API: Điều chỉnh lịch theo ngày (kiểm tra, xem trước, áp dụng, xóa = khôi phục, gửi thông báo) + test
@@ -111,4 +111,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-4.4 — API `classes`: GET /classes/:id (chi tiết: GVCN, phòng, tổ hợp, sĩ số, phân công các môn, TB tạm tính), PATCH /classes/:id (phòng, tổ hợp, GVCN); `subjects`: PATCH /subjects/:id (tên ngắn, màu, tiết/tuần, tính điểm, loại tiết mặc định); Web `features/admin/pages/AdminClassesPage.tsx` (khối 10/11/12 → thẻ lớp → modal chi tiết sửa được; tab Môn học); route `/qt/lop-mon`.
+4.5 — API TKB quản trị trong `apps/api/src/modules/timetable`: GET /timetable/classes/:id?from&to (QT xem TKB lớp), PUT /timetable/slots (sửa tiết chuẩn theo tuần: lớp, học kỳ, thứ, tiết, môn, GV, phòng, loại tiết; xóa tiết), PUT /lesson-overrides (thay đổi tiết theo ngày: đổi tiết, dạy bù, dời, hủy, ghi chú) và DELETE /lesson-overrides (khôi phục); Web `features/admin/pages/AdminTimetablePage.tsx` (chọn lớp, Tuần/Tháng, bấm tiết → khung sửa bên phải, danh sách điều chỉnh trong tuần); route `/qt/thoi-khoa-bieu`.
