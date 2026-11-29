@@ -199,6 +199,12 @@ model Student {
   parentName  String?
   parentPhone String?
   address     String?
+  /// Nơi sinh
+  placeOfBirth  String?
+  /// Dân tộc
+  ethnicity     String?
+  /// Trường THCS đã học
+  previousSchool String?
   status      StudentStatus @default(STUDYING)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
@@ -227,6 +233,16 @@ model Teacher {
   mainSubjectId String?
   /// Định mức tiết/tuần
   weeklyQuota   Int           @default(17)
+  dateOfBirth   DateTime?     @db.Date
+  address       String?
+  /// Chức vụ, VD "Giáo viên, Tổ phó"
+  position      String?
+  /// Trình độ chuyên môn, VD "Thạc sĩ Hóa học"
+  qualification String?
+  /// Hạng chức danh nghề nghiệp
+  rank          String?
+  /// Ngày vào trường
+  joinedAt      DateTime?     @db.Date
   status        TeacherStatus @default(ACTIVE)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -255,6 +271,8 @@ model Class {
   homeroomTeacherId String?
   /// Phòng học chính
   room              String?
+  /// Tổ hợp môn lựa chọn, VD "KHTN (Lý–Hóa–Sinh–Tin)"
+  combination       String?
 
   schoolYear      SchoolYear           @relation(fields: [schoolYearId], references: [id])
   homeroomTeacher Teacher?             @relation("Homeroom", fields: [homeroomTeacherId], references: [id])
@@ -286,6 +304,8 @@ model Subject {
   /// false = môn đánh giá bằng nhận xét (GDTC, HĐTN...) hoặc tiết sinh hoạt
   isScored       Boolean    @default(true)
   defaultLesson  LessonType @default(THEORY)
+  /// Thứ tự hiển thị (bảng điểm, danh sách môn)
+  sortOrder      Int        @default(0)
 
   teachers       Teacher[]
   assignments    TeachingAssignment[]

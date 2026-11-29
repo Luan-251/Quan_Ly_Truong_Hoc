@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { calcSubjectAverage, parseScore, roundScore } from './grades';
+import {
+  calcSubjectAverage,
+  calcYearAverage,
+  classifyAcademic,
+  parseScore,
+  roundScore,
+} from './grades';
 import { DEFAULT_PERIODS, addMinutes } from './periods';
 
 describe('parseScore', () => {
@@ -61,5 +67,25 @@ describe('periods', () => {
 
   it('adds minutes across the hour', () => {
     expect(addMinutes('09:40', 45)).toBe('10:25');
+  });
+});
+
+describe('classifyAcademic (Thông tư 22)', () => {
+  it('rates GOOD / FAIR / PASS / FAIL', () => {
+    expect(classifyAcademic([8, 8, 8, 8, 8, 8, 6.5, 7])).toBe('GOOD');
+    expect(classifyAcademic([8, 8, 8, 8, 8, 8, 6.4])).toBe('FAIR');
+    expect(classifyAcademic([6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 5])).toBe('FAIR');
+    expect(classifyAcademic([6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 4])).toBe('PASS');
+    expect(classifyAcademic([5, 5, 5, 5, 5, 5, 3.4])).toBe('FAIL');
+  });
+
+  it('downgrades when a remark subject failed', () => {
+    expect(classifyAcademic([9, 9, 9, 9, 9, 9], ['FAIL'])).toBe('PASS');
+    expect(classifyAcademic([9, 9, 9, 9, 9, 9], ['FAIL', 'FAIL'])).toBe('FAIL');
+  });
+
+  it('computes year average with HK2 weighted twice', () => {
+    expect(calcYearAverage(6, 9)).toBe(8);
+    expect(calcYearAverage(null, 7)).toBe(7);
   });
 });

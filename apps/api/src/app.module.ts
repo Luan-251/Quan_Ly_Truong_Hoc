@@ -9,9 +9,14 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
 import { PrismaModule } from './common/prisma/prisma.module';
+import { SchoolModule } from './common/school/school.module';
 import { validateEnv, type Env } from './config/env';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { GradesModule } from './modules/grades/grades.module';
+import { SchoolYearsModule } from './modules/school-years/school-years.module';
+import { StudentsModule } from './modules/students/students.module';
+import { TimetableModule } from './modules/timetable/timetable.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -32,9 +37,14 @@ import { UsersModule } from './modules/users/users.module';
     // Giới hạn chung: 120 request / phút / IP. Đăng nhập có giới hạn riêng chặt hơn.
     ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
     PrismaModule,
+    SchoolModule,
     AuditLogsModule,
     UsersModule,
     AuthModule,
+    SchoolYearsModule,
+    TimetableModule,
+    GradesModule,
+    StudentsModule,
   ],
   controllers: [AppController],
   providers: [

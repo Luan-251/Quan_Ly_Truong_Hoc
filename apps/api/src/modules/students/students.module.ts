@@ -1,0 +1,12 @@
+import { Module } from '@nestjs/common';
+import { GradesModule } from '../grades/grades.module';
+import { StudentsController } from './students.controller';
+import { StudentsService } from './students.service';
+
+@Module({
+  imports: [GradesModule],
+  controllers: [StudentsController],
+  providers: [StudentsService],
+  exports: [StudentsService],
+})
+export class StudentsModule {}

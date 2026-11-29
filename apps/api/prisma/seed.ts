@@ -11,6 +11,7 @@ import { DEFAULT_PERIODS } from '@school/shared';
 import {
   AVATAR_COLORS,
   CLASSES,
+  COMBINATIONS,
   EXAMS,
   FEES,
   HOLIDAYS,
@@ -132,9 +133,9 @@ async function main(): Promise<void> {
 
   // ---------------- Môn học ----------------
   const subjectId = new Map<string, string>();
-  for (const s of SUBJECTS) {
+  for (const [i, s] of SUBJECTS.entries()) {
     const { department: _dep, ...data } = s;
-    const row = await prisma.subject.create({ data });
+    const row = await prisma.subject.create({ data: { ...data, sortOrder: i + 1 } });
     subjectId.set(s.name, row.id);
   }
   const sid = (name: string) => {
@@ -192,6 +193,10 @@ async function main(): Promise<void> {
       department: t.department,
       mainSubjectId: sid(t.subject),
       status: t.status,
+      position: 'Giáo viên',
+      qualification: `Cử nhân Sư phạm ${t.subject}`,
+      rank: 'Giáo viên THPT hạng III',
+      joinedAt: d('15/08/2018'),
     });
     teacherUserId.set(t.code, userId);
     for (const c of t.classes) teacherOf.get(c)?.set(t.subject, teacherId);
@@ -231,6 +236,16 @@ async function main(): Promise<void> {
       busy.add(candidate);
     }
   }
+  // Hồ sơ chi tiết của cô Hà giống bản mẫu
+  Object.assign(teacherUsers[0]!, { email: 'ha.tt@saomai.example', phone: '0907 245 316' });
+  Object.assign(teacherRows[0]!, {
+    dateOfBirth: d('02/09/1988'),
+    address: '45 Nguyễn Trọng Tuyển, Q. Tân Bình',
+    position: 'Giáo viên, Tổ phó',
+    qualification: 'Thạc sĩ Hóa học – ĐH Sư phạm TP.HCM',
+    rank: 'Giáo viên THPT hạng II',
+    joinedAt: d('15/08/2014'),
+  });
   await prisma.user.createMany({ data: teacherUsers });
   await prisma.teacher.createMany({ data: teacherRows });
   console.log(`✓ ${teacherRows.length} giáo viên`);
@@ -248,6 +263,7 @@ async function main(): Promise<void> {
         schoolYearId: year.id,
         homeroomTeacherId: homeroomOf.get(name) ?? null,
         room: roomOf(name),
+        combination: name === '11A3' ? COMBINATIONS[0] : COMBINATIONS[CLASSES.indexOf(name) % 3],
       };
     }),
   });
@@ -336,6 +352,10 @@ async function main(): Promise<void> {
         parentName: s.parentName,
         parentPhone: s.parentPhone,
         status: s.status,
+        placeOfBirth: s.placeOfBirth ?? 'TP. Hồ Chí Minh',
+        ethnicity: 'Kinh',
+        address: s.address ?? null,
+        previousSchool: s.previousSchool ?? null,
       });
       if (c === '11A3') studentsOf11A3.push({ id: studentId, userId, code, fullName: s.fullName });
     }
@@ -471,7 +491,8 @@ async function main(): Promise<void> {
             .split('')
             .reduce((a, ch) => a * 5 + ch.charCodeAt(0), s.code.length + sem.order * 31),
         );
-        const base = (BASE[s.name] ?? 8) + shift + (st.id === minhAnh.id ? 0 : (rr() - 0.6) * 2.5);
+        const base =
+          (BASE[s.name] ?? 8) + shift + (st.id === minhAnh.id ? 0.35 : (rr() - 0.6) * 2.5);
         const g = () => Math.min(10, Math.max(3.5, Math.round((base + (rr() - 0.5) * 2) * 4) / 4));
         const push = (type: 'REGULAR' | 'MIDTERM' | 'FINAL', column: number) =>
           prevGrades.push({

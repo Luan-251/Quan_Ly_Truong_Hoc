@@ -11,9 +11,9 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 ### GĐ2 — Học sinh
 
 - [x] 2.1 Dữ liệu điểm các học kỳ trước (năm 2025–2026: HK1, HK2 có đủ TX/GK/CK, lớp 10A3) + đánh giá rèn luyện/nhận xét GVCN cho biểu đồ trang chủ
-- [ ] 2.2 API nền cho học sinh: helper lấy học sinh hiện tại, `GET /students/me` (hồ sơ), `GET /school-years/current` (năm học, học kỳ, giờ tiết)
-- [ ] 2.3 Shared: xếp loại học tập Thông tư 22, tính tuần học, tiện ích ngày (đầu tuần, thứ) + test
-- [ ] 2.4 API thời khóa biểu: `GET /timetable/me?from=` (tuần, đã áp đổi tiết/thi/nghỉ lễ), `GET /timetable/me/month?year=&month=`
+- [x] 2.2 API nền cho học sinh: helper lấy học sinh hiện tại, `GET /students/me` (hồ sơ), `GET /school-years/current` (năm học, học kỳ, giờ tiết)
+- [x] 2.3 Shared: xếp loại học tập Thông tư 22, tính tuần học, tiện ích ngày (đầu tuần, thứ) + test
+- [x] 2.4 API thời khóa biểu: `GET /timetable/me?from=` (tuần, đã áp đổi tiết/thi/nghỉ lễ), `GET /timetable/me/month?year=&month=`
 - [ ] 2.5 Web UI dùng chung: Table, DatePicker (gõ + chọn), InfoBox, StatCard, BarChart, Donut, Chip trạng thái
 - [ ] 2.6 Web: Thời khóa biểu tuần (bảng Ca học × Ngày, gộp tiết liền nhau, nền ca rô) + chi tiết tiết
 - [ ] 2.7 Web: Lịch tháng (tô màu ngày học/thi/nghỉ/CN, bấm ngày xem chi tiết) + nút Tuần/Tháng
@@ -80,6 +80,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 - (0) Đường dẫn trang giữ theo menu GĐ1 (`/hs/thoi-khoa-bieu`, ...); dữ liệu "hôm nay" khi seed là 29/11/2026–30/11/2026 giống bản mẫu, nhưng trang dùng ngày thật của máy.
 - (2.1) Điểm năm trước lưu bằng chính bảng GradeSheet/Grade gắn với lớp 10A3 của năm 2025–2026 (không cần bảng riêng). Thêm bảng StudentEvaluation để lưu rèn luyện + nhận xét GVCN + môn đánh giá bằng nhận xét. Mọi truy vấn lớp phải lọc theo năm học hiện tại.
+- (2.4) API TKB trả về tiết CỤ THỂ theo khoảng ngày (`/timetable/me?from&to`, tối đa 62 ngày) — web tự dựng tuần/tháng từ cùng một API. Ngày thi cuối kỳ tập trung: các tiết thường của lớp được ẩn, chỉ hiện buổi thi. Thêm cột hồ sơ (nơi sinh, dân tộc, trường THCS; GV: ngày sinh, chức vụ, trình độ...), Class.combination, Subject.sortOrder.
 
 ## Lỗi/việc còn tồn
 
@@ -87,4 +88,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-2.2 — Tạo `apps/api/src/modules/students` (StudentsService.getMe, helper `requireStudent`), `apps/api/src/modules/school-years` (`GET /school-years/current`: năm học, học kỳ, giờ tiết, ngày nghỉ).
+2.5 — `apps/web/src/components/ui`: thêm Table, DatePicker (gõ dd/mm/yyyy + bảng lịch), InfoBox, StatCard, BarChart, Donut, Chip; `apps/web/src/styles`: CSS ô tiết học (k-lt, k-prac, k-exam, k-flag, k-hol, tag trạng thái) theo prototype.

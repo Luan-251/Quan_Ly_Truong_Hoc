@@ -505,7 +505,17 @@ export interface StudentSeed {
   avatarColor: string;
   /** Mã cố định (chỉ dùng cho học sinh có trong bản mẫu) */
   code?: string;
+  placeOfBirth?: string;
+  address?: string;
+  previousSchool?: string;
 }
+
+/** Tổ hợp môn lựa chọn của các lớp */
+export const COMBINATIONS = [
+  'KHTN (Lý–Hóa–Sinh–Tin)',
+  'KHXH (Sử–Địa–GDKT&PL–Tin)',
+  'Kết hợp (Lý–Hóa–Địa–Tin)',
+];
 
 /** Học sinh chính trong bản mẫu. */
 export const MINH_ANH: StudentSeed = {
@@ -517,6 +527,9 @@ export const MINH_ANH: StudentSeed = {
   parentPhone: '0903 412 218',
   status: 'STUDYING',
   avatarColor: '#2f6fe0',
+  placeOfBirth: 'TP. Hồ Chí Minh',
+  address: '128 Lê Văn Sỹ, P. 13, Q. Phú Nhuận',
+  previousSchool: 'THCS Ngô Tất Tố',
 };
 
 export function rosterOf(cls: string): StudentSeed[] {

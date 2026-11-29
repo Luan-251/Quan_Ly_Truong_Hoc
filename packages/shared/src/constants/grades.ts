@@ -67,3 +67,51 @@ export function calcSubjectAverage(scores: SubjectScores): SubjectAverage | null
     provisional: false,
   };
 }
+
+/** Xếp loại theo Thông tư 22. Khớp với enum Rating trong Prisma. */
+export const RATINGS = ['GOOD', 'FAIR', 'PASS', 'FAIL'] as const;
+export type Rating = (typeof RATINGS)[number];
+
+export const RATING_LABELS: Record<Rating, string> = {
+  GOOD: 'Tốt',
+  FAIR: 'Khá',
+  PASS: 'Đạt',
+  FAIL: 'Chưa đạt',
+};
+
+/** Kết quả môn đánh giá bằng nhận xét: Đạt / Chưa đạt */
+export type RemarkResult = 'PASS' | 'FAIL';
+
+/**
+ * Xếp loại kết quả học tập học kỳ / cả năm theo Thông tư 22/2021:
+ * - Tốt: các môn nhận xét đều Đạt; mọi môn tính điểm ≥ 6.5, ít nhất 6 môn ≥ 8.0
+ * - Khá: các môn nhận xét đều Đạt; mọi môn tính điểm ≥ 5.0, ít nhất 6 môn ≥ 6.5
+ * - Đạt: nhiều nhất 1 môn nhận xét Chưa đạt; ít nhất 6 môn ≥ 5.0, không môn nào < 3.5
+ * - Chưa đạt: các trường hợp còn lại
+ * Điểm TB môn dùng để xét đã làm tròn 1 chữ số thập phân.
+ */
+export function classifyAcademic(averages: number[], remarks: RemarkResult[] = []): Rating | null {
+  if (averages.length === 0) return null;
+  const tb = averages.map((x) => roundScore(x));
+  const fails = remarks.filter((r) => r === 'FAIL').length;
+  const min = Math.min(...tb);
+  const atLeast = (v: number) => tb.filter((x) => x >= v).length;
+  // Ít hơn 6 môn tính điểm (VD bảng điểm thiếu) thì yêu cầu tất cả các môn
+  const need = Math.min(6, tb.length);
+  if (fails === 0 && min >= 6.5 && atLeast(8) >= need) return 'GOOD';
+  if (fails === 0 && min >= 5 && atLeast(6.5) >= need) return 'FAIR';
+  if (fails <= 1 && min >= 3.5 && atLeast(5) >= need) return 'PASS';
+  return 'FAIL';
+}
+
+/** Điểm TB môn cả năm = (TB HK1 + 2 × TB HK2) / 3 */
+export function calcYearAverage(hk1: number | null, hk2: number | null): number | null {
+  if (hk1 === null || hk2 === null) return hk2 ?? hk1;
+  return (hk1 + 2 * hk2) / 3;
+}
+
+/** Mức đánh giá một môn theo TB (dùng để tô màu): ≥ 8 Tốt, ≥ 6.5 Khá, ≥ 5 Đạt, còn lại Chưa đạt */
+export function ratingOfAverage(avg: number): Rating {
+  const v = roundScore(avg);
+  return v >= 8 ? 'GOOD' : v >= 6.5 ? 'FAIR' : v >= 5 ? 'PASS' : 'FAIL';
+}
