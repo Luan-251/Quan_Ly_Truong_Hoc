@@ -12,9 +12,11 @@ import { StudentAttendancePage } from '@/features/attendance/pages/StudentAttend
 import { StudentExamsPage } from '@/features/exams/pages/StudentExamsPage';
 import { StudentFeesPage } from '@/features/fees/pages/StudentFeesPage';
 import { MessagesPage } from '@/features/messages/pages/MessagesPage';
+import { NewsPage } from '@/features/news/pages/NewsPage';
 import { StudentProfilePage } from '@/features/profile/pages/StudentProfilePage';
 import { StudentRemindersPage } from '@/features/reminders/pages/StudentRemindersPage';
 import { StudentResultsPage } from '@/features/grades/pages/StudentResultsPage';
+import { SurveysPage } from '@/features/surveys/pages/SurveysPage';
 import { StudentTimetablePage } from '@/features/timetable/pages/StudentTimetablePage';
 import { GuestOnly, RequireAuth, RequireRole } from './guards';
 import { AppLayout } from './layouts/AppLayout';
@@ -37,6 +39,8 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
     'hoc-phi': <StudentFeesPage />,
     'so-lien-lac': <MessagesPage role="STUDENT" />,
     'nhac-nho': <StudentRemindersPage />,
+    'khao-sat': <SurveysPage role="STUDENT" />,
+    'tin-tuc': <NewsPage role="STUDENT" />,
   },
   TEACHER: {},
   ADMIN: {},

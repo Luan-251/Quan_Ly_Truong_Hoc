@@ -17,12 +17,14 @@ import { AttendanceModule } from './modules/attendance/attendance.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ExamsModule } from './modules/exams/exams.module';
 import { MessagesModule } from './modules/messages/messages.module';
+import { NewsModule } from './modules/news/news.module';
 import { ProfileRequestsModule } from './modules/profile-requests/profile-requests.module';
 import { RemindersModule } from './modules/reminders/reminders.module';
 import { FeesModule } from './modules/fees/fees.module';
 import { GradesModule } from './modules/grades/grades.module';
 import { SchoolYearsModule } from './modules/school-years/school-years.module';
 import { StudentsModule } from './modules/students/students.module';
+import { SurveysModule } from './modules/surveys/surveys.module';
 import { TimetableModule } from './modules/timetable/timetable.module';
 import { UsersModule } from './modules/users/users.module';
 
@@ -59,6 +61,8 @@ import { UsersModule } from './modules/users/users.module';
     ProfileRequestsModule,
     FeesModule,
     MessagesModule,
+    SurveysModule,
+    NewsModule,
   ],
   controllers: [AppController],
   providers: [

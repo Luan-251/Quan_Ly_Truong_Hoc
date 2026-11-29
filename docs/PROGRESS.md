@@ -25,7 +25,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 2.13 API + Web: Học phí & khoản thu (tổng, bảng, mã QR chuyển khoản mẫu)
 - [x] 2.14 API + Web: Sổ liên lạc (hội thoại, gửi tin, tin nhắn mới)
 - [x] 2.15 API + Web: Nhắc nhở (lọc, đánh dấu đã xem, số chưa xem trên sidebar/topbar)
-- [ ] 2.16 API + Web: Khảo sát (danh sách, làm khảo sát) + Tin tức (lọc chuyên mục, chi tiết)
+- [x] 2.16 API + Web: Khảo sát (danh sách, làm khảo sát) + Tin tức (lọc chuyên mục, chi tiết)
 - [ ] 2.17 Kiểm tra cuối GĐ2 (lint/format/typecheck/test/build, trình duyệt 3 vai trò + điện thoại), báo cáo `docs/reports/GD2.md`
 
 ### GĐ3 — Giáo viên
@@ -95,4 +95,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-2.16 — API `apps/api/src/modules/surveys` (GET /surveys/me theo đối tượng vai trò/lớp, POST /surveys/:id/responses kiểm tra hạn + câu hỏi) và `news` (GET /news?category=); Web `features/surveys/pages/SurveysPage.tsx` + `features/news/pages/NewsPage.tsx` (dùng chung HS/GV); route `/hs/khao-sat`, `/hs/tin-tuc`.
+2.17 — Kiểm tra cuối GĐ2: pnpm lint, format:check, typecheck, test, build; chụp trình duyệt các trang /hs/* khổ máy tính + điện thoại (390px) + theme Sáng, đăng nhập GV/QT kiểm tra không lỗi; viết `docs/reports/GD2.md`; cập nhật README (mục trạng thái + thử nhanh GĐ2).
