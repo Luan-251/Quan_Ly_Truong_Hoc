@@ -1,0 +1,740 @@
+// Schema cơ sở dữ liệu "Quản Lý Trường Học" (PostgreSQL 16).
+// Sơ đồ ER: xem docs/database.md
+// Quy ước: id dạng cuid, thời gian lưu UTC; ngày (không giờ) lưu kiểu @db.Date.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// ENUM
+// ============================================================
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum StudentStatus {
+  STUDYING // Đang học
+  RESERVED // Bảo lưu
+  TRANSFERRED_IN // Chuyển đến
+  TRANSFERRED_OUT // Chuyển đi
+}
+
+enum TeacherStatus {
+  ACTIVE // Đang công tác
+  MATERNITY_LEAVE // Nghỉ thai sản
+  ON_LEAVE // Tạm nghỉ
+  TRANSFERRED // Đã chuyển công tác
+}
+
+enum SessionOfDay {
+  MORNING
+  AFTERNOON
+  EVENING
+}
+
+enum LessonType {
+  FLAG_CEREMONY // Chào cờ
+  THEORY // Lý thuyết
+  PRACTICE // Thực hành (phòng máy, lab, GDTC, GDQP)
+  EXAM // Thi / kiểm tra
+  HOLIDAY // Nghỉ lễ
+}
+
+enum LessonStatus {
+  NORMAL // Bình thường
+  SWAPPED // Đổi tiết
+  MAKEUP // Dạy bù
+  MOVED // Đã dời
+  CANCELLED // Hủy
+  SHORTENED // Rút ngắn
+  ACTIVITY // Hoạt động
+}
+
+enum AdjustmentScope {
+  SCHOOL // Toàn trường
+  GRADE // Theo khối
+  CLASS // Theo lớp
+}
+
+enum AdjustmentType {
+  DAY_OFF // Nghỉ
+  SHORTEN // Rút ngắn tiết
+  MAKEUP // Dạy bù theo TKB của thứ khác
+  ACTIVITY // Hoạt động thay tiết
+  RESCHEDULE // Dời giờ
+}
+
+enum HolidayType {
+  HOLIDAY // Ngày nghỉ
+  EVENT // Sự kiện / hoạt động
+}
+
+enum ExamKind {
+  QUIZ // Kiểm tra 15 phút / thường xuyên
+  MIDTERM // Giữa kỳ
+  FINAL // Cuối kỳ
+}
+
+enum GradeSheetStatus {
+  DRAFT // Nháp
+  SUBMITTED // Đã nộp
+  LOCKED // Đã khóa
+}
+
+enum GradeType {
+  REGULAR // Thường xuyên (TX)
+  MIDTERM // Giữa kỳ (GK)
+  FINAL // Cuối kỳ (CK)
+}
+
+enum AttendanceStatus {
+  PRESENT // Có mặt
+  EXCUSED // Vắng có phép
+  UNEXCUSED // Vắng không phép
+  LATE // Đi muộn
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReminderType {
+  EXAM // Thi / kiểm tra
+  HOMEWORK // Bài tập
+  NOTICE // Thông báo
+}
+
+enum FeeStatus {
+  UNPAID // Chưa nộp
+  PAID // Đã nộp
+  OVERDUE // Quá hạn
+  EXEMPT // Miễn
+}
+
+// ============================================================
+// NGƯỜI DÙNG & TỔ CHỨC
+// ============================================================
+
+model User {
+  id                 String    @id @default(cuid())
+  /// Mã đăng nhập: mã học sinh, mã giáo viên hoặc tài khoản quản trị
+  username           String    @unique
+  passwordHash       String
+  role               Role
+  fullName           String
+  email              String?
+  phone              String?
+  avatarColor        String    @default("#2f6fe0")
+  mustChangePassword Boolean   @default(true)
+  isActive           Boolean   @default(true)
+  lastLoginAt        DateTime?
+  passwordChangedAt  DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  student            Student?
+  teacher            Teacher?
+  refreshTokens      RefreshToken[]
+  auditLogs          AuditLog[]
+  remindersSent      Reminder[]          @relation("ReminderSender")
+  reminderReceipts   ReminderRecipient[]
+  messagesSent       Message[]           @relation("MessageSender")
+  messagesReceived   Message[]           @relation("MessageRecipient")
+  surveysCreated     Survey[]
+  surveyResponses    SurveyResponse[]
+  newsPosts          News[]
+  adjustmentsCreated ScheduleAdjustment[]
+  overridesCreated   LessonOverride[]
+
+  @@index([role])
+}
+
+/// Refresh token (chỉ lưu bản băm SHA-256, không lưu token gốc)
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  userAgent String?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Student {
+  id          String        @id @default(cuid())
+  userId      String        @unique
+  code        String        @unique
+  fullName    String
+  gender      Gender
+  dateOfBirth DateTime      @db.Date
+  classId     String
+  parentName  String?
+  parentPhone String?
+  address     String?
+  status      StudentStatus @default(STUDYING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  class          Class            @relation(fields: [classId], references: [id])
+  grades         Grade[]
+  attendances    Attendance[]
+  leaveRequests  LeaveRequest[]
+  fees           Fee[]
+  messages       Message[]
+
+  @@index([classId])
+  @@index([fullName])
+}
+
+model Teacher {
+  id            String        @id @default(cuid())
+  userId        String        @unique
+  code          String        @unique
+  fullName      String
+  gender        Gender
+  /// Tổ chuyên môn, VD "Hóa – Sinh"
+  department    String
+  mainSubjectId String?
+  /// Định mức tiết/tuần
+  weeklyQuota   Int           @default(17)
+  status        TeacherStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mainSubject    Subject?             @relation(fields: [mainSubjectId], references: [id])
+  homeroomOf     Class[]              @relation("Homeroom")
+  assignments    TeachingAssignment[]
+  timetableSlots TimetableSlot[]
+  overrides      LessonOverride[]
+  gradeSheets    GradeSheet[]
+  proctoring     ExamProctor[]
+  attendances    Attendance[]
+  leaveReviews   LeaveRequest[]
+
+  @@index([department])
+}
+
+model Class {
+  id                String  @id @default(cuid())
+  /// Tên lớp, VD "11A3"
+  name              String
+  /// Khối: 10, 11, 12
+  grade             Int
+  schoolYearId      String
+  homeroomTeacherId String?
+  /// Phòng học chính
+  room              String?
+
+  schoolYear      SchoolYear           @relation(fields: [schoolYearId], references: [id])
+  homeroomTeacher Teacher?             @relation("Homeroom", fields: [homeroomTeacherId], references: [id])
+  students        Student[]
+  assignments     TeachingAssignment[]
+  timetableSlots  TimetableSlot[]
+  overrides       LessonOverride[]
+  adjustments     ScheduleAdjustment[]
+  gradeSheets     GradeSheet[]
+  exams           Exam[]
+  attendances     Attendance[]
+  reminders       Reminder[]
+  surveys         Survey[]
+
+  @@unique([schoolYearId, name])
+  @@index([grade])
+}
+
+model Subject {
+  id             String     @id @default(cuid())
+  /// Mã môn, VD "TOAN"
+  code           String     @unique
+  name           String     @unique
+  shortName      String
+  /// Màu hiển thị (hex)
+  color          String
+  /// Số tiết/tuần
+  weeklyPeriods  Int        @default(0)
+  /// false = môn đánh giá bằng nhận xét (GDTC, HĐTN...) hoặc tiết sinh hoạt
+  isScored       Boolean    @default(true)
+  defaultLesson  LessonType @default(THEORY)
+
+  teachers       Teacher[]
+  assignments    TeachingAssignment[]
+  timetableSlots TimetableSlot[]
+  overrides      LessonOverride[]
+  gradeSheets    GradeSheet[]
+  exams          Exam[]
+}
+
+/// Phân công giảng dạy: giáo viên dạy môn nào ở lớp nào
+model TeachingAssignment {
+  id        String @id @default(cuid())
+  teacherId String
+  classId   String
+  subjectId String
+
+  teacher Teacher @relation(fields: [teacherId], references: [id])
+  class   Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id])
+
+  @@unique([classId, subjectId])
+  @@index([teacherId])
+}
+
+// ============================================================
+// NĂM HỌC & LỊCH
+// ============================================================
+
+model SchoolYear {
+  id        String   @id @default(cuid())
+  /// VD "2026–2027"
+  name      String   @unique
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  isCurrent Boolean  @default(false)
+
+  semesters Semester[]
+  periods   Period[]
+  classes   Class[]
+  holidays  Holiday[]
+  fees      Fee[]
+  courses   Course[]
+}
+
+model Semester {
+  id           String   @id @default(cuid())
+  schoolYearId String
+  /// VD "Học kỳ I"
+  name         String
+  /// 1 hoặc 2
+  order        Int
+  startDate    DateTime @db.Date
+  endDate      DateTime @db.Date
+
+  schoolYear     SchoolYear      @relation(fields: [schoolYearId], references: [id], onDelete: Cascade)
+  timetableSlots TimetableSlot[]
+  gradeSheets    GradeSheet[]
+  exams          Exam[]
+
+  @@unique([schoolYearId, order])
+}
+
+/// Giờ của từng tiết (quản trị sửa được)
+model Period {
+  id           String       @id @default(cuid())
+  schoolYearId String
+  number       Int
+  /// HH:MM
+  startTime    String
+  /// HH:MM
+  endTime      String
+  session      SessionOfDay
+
+  schoolYear SchoolYear @relation(fields: [schoolYearId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolYearId, number])
+}
+
+/// Thời khóa biểu chuẩn theo tuần của một lớp trong một học kỳ
+model TimetableSlot {
+  id           String     @id @default(cuid())
+  classId      String
+  semesterId   String
+  /// 1 = Thứ 2 ... 7 = Chủ nhật
+  dayOfWeek    Int
+  periodNumber Int
+  subjectId    String
+  teacherId    String?
+  room         String?
+  lessonType   LessonType @default(THEORY)
+
+  class     Class            @relation(fields: [classId], references: [id], onDelete: Cascade)
+  semester  Semester         @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  subject   Subject          @relation(fields: [subjectId], references: [id])
+  teacher   Teacher?         @relation(fields: [teacherId], references: [id])
+  overrides LessonOverride[]
+
+  @@unique([classId, semesterId, dayOfWeek, periodNumber])
+  @@index([teacherId])
+}
+
+/// Thay đổi của một tiết vào một ngày cụ thể (đổi tiết, dạy bù, dời, hủy, ...)
+model LessonOverride {
+  id              String       @id @default(cuid())
+  classId         String
+  date            DateTime     @db.Date
+  periodNumber    Int
+  status          LessonStatus
+  timetableSlotId String?
+  subjectId       String?
+  teacherId       String?
+  room            String?
+  lessonType      LessonType?
+  /// Giờ thay đổi (khi rút ngắn / dời giờ), HH:MM
+  startTime       String?
+  endTime         String?
+  note            String?
+  adjustmentId    String?
+  createdById     String?
+  createdAt       DateTime     @default(now())
+
+  class         Class               @relation(fields: [classId], references: [id], onDelete: Cascade)
+  timetableSlot TimetableSlot?      @relation(fields: [timetableSlotId], references: [id], onDelete: SetNull)
+  subject       Subject?            @relation(fields: [subjectId], references: [id])
+  teacher       Teacher?            @relation(fields: [teacherId], references: [id])
+  adjustment    ScheduleAdjustment? @relation(fields: [adjustmentId], references: [id], onDelete: Cascade)
+  createdBy     User?               @relation(fields: [createdById], references: [id])
+
+  @@unique([classId, date, periodNumber])
+  @@index([date])
+}
+
+/// Điều chỉnh lịch theo ngày (quản trị). Khi áp dụng sẽ sinh ra các LessonOverride.
+model ScheduleAdjustment {
+  id               String          @id @default(cuid())
+  date             DateTime        @db.Date
+  scope            AdjustmentScope
+  /// Khối (khi scope = GRADE)
+  scopeGrade       Int?
+  /// Lớp (khi scope = CLASS)
+  scopeClassId     String?
+  fromPeriod       Int
+  toPeriod         Int
+  type             AdjustmentType
+  /// Số phút mỗi tiết khi rút ngắn
+  shortenMinutes   Int?
+  /// Dạy bù theo TKB của thứ nào (1–7)
+  sourceDayOfWeek  Int?
+  /// Tên hoạt động thay tiết
+  activityName     String?
+  /// Số phút dời giờ (âm = sớm hơn)
+  shiftMinutes     Int?
+  reason           String
+  responsible      String
+  createdById      String
+  createdAt        DateTime        @default(now())
+
+  scopeClass Class?           @relation(fields: [scopeClassId], references: [id])
+  createdBy  User             @relation(fields: [createdById], references: [id])
+  overrides  LessonOverride[]
+
+  @@index([date])
+}
+
+model Holiday {
+  id           String      @id @default(cuid())
+  schoolYearId String
+  name         String
+  startDate    DateTime    @db.Date
+  endDate      DateTime    @db.Date
+  type         HolidayType @default(HOLIDAY)
+  /// "Toàn trường", "Khối 11" hoặc tên lớp
+  scope        String      @default("Toàn trường")
+
+  schoolYear SchoolYear @relation(fields: [schoolYearId], references: [id], onDelete: Cascade)
+
+  @@index([startDate])
+}
+
+model Exam {
+  id              String   @id @default(cuid())
+  semesterId      String
+  subjectId       String
+  /// Lớp cụ thể (kiểm tra tại lớp); null = thi tập trung theo khối
+  classId         String?
+  /// Khối (thi tập trung)
+  grade           Int?
+  kind            ExamKind
+  /// VD "Cuối kỳ I – Trắc nghiệm"
+  title           String
+  date            DateTime @db.Date
+  /// HH:MM
+  startTime       String
+  durationMinutes Int
+  room            String?
+  note            String?
+
+  semester Semester      @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  subject  Subject       @relation(fields: [subjectId], references: [id])
+  class    Class?        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  proctors ExamProctor[]
+
+  @@index([date])
+}
+
+model ExamProctor {
+  id        String  @id @default(cuid())
+  examId    String
+  teacherId String
+  room      String?
+
+  exam    Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  teacher Teacher @relation(fields: [teacherId], references: [id])
+
+  @@unique([examId, teacherId])
+}
+
+// ============================================================
+// HỌC TẬP
+// ============================================================
+
+/// Bảng điểm của một môn, một lớp, một học kỳ
+model GradeSheet {
+  id             String           @id @default(cuid())
+  classId        String
+  subjectId      String
+  semesterId     String
+  teacherId      String
+  status         GradeSheetStatus @default(DRAFT)
+  /// Số cột điểm thường xuyên
+  regularColumns Int              @default(3)
+  submittedAt    DateTime?
+  lockedAt       DateTime?
+  updatedAt      DateTime         @updatedAt
+
+  class    Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject  Subject  @relation(fields: [subjectId], references: [id])
+  semester Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  teacher  Teacher  @relation(fields: [teacherId], references: [id])
+  grades   Grade[]
+
+  @@unique([classId, subjectId, semesterId])
+}
+
+model Grade {
+  id           String    @id @default(cuid())
+  gradeSheetId String
+  studentId    String
+  type         GradeType
+  /// Thứ tự cột (TX1 = 1, TX2 = 2...; GK và CK luôn = 1)
+  column       Int       @default(1)
+  /// Điểm 0–10, tối đa 2 chữ số thập phân
+  score        Decimal   @db.Decimal(4, 2)
+  updatedAt    DateTime  @updatedAt
+
+  gradeSheet GradeSheet @relation(fields: [gradeSheetId], references: [id], onDelete: Cascade)
+  student    Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([gradeSheetId, studentId, type, column])
+  @@index([studentId])
+}
+
+model Attendance {
+  id           String           @id @default(cuid())
+  studentId    String
+  classId      String
+  date         DateTime         @db.Date
+  /// 0 = cả ngày; 1–9 = theo tiết
+  periodNumber Int              @default(0)
+  status       AttendanceStatus
+  note         String?
+  recordedById String?
+  createdAt    DateTime         @default(now())
+
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class      Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  recordedBy Teacher? @relation(fields: [recordedById], references: [id])
+
+  @@unique([studentId, date, periodNumber])
+  @@index([classId, date])
+}
+
+/// Đơn xin nghỉ học (GVCN duyệt)
+model LeaveRequest {
+  id           String        @id @default(cuid())
+  studentId    String
+  fromDate     DateTime      @db.Date
+  toDate       DateTime      @db.Date
+  reason       String
+  status       RequestStatus @default(PENDING)
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+  createdAt    DateTime      @default(now())
+
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  reviewedBy Teacher? @relation(fields: [reviewedById], references: [id])
+
+  @@index([studentId])
+  @@index([status])
+}
+
+// ============================================================
+// LIÊN LẠC & KHÁC
+// ============================================================
+
+model Reminder {
+  id        String       @id @default(cuid())
+  title     String
+  body      String
+  type      ReminderType
+  senderId  String
+  /// Gửi cho cả lớp (null = gửi theo danh sách người nhận)
+  classId   String?
+  createdAt DateTime     @default(now())
+
+  sender     User                @relation("ReminderSender", fields: [senderId], references: [id])
+  class      Class?              @relation(fields: [classId], references: [id], onDelete: SetNull)
+  recipients ReminderRecipient[]
+
+  @@index([createdAt])
+}
+
+/// Người nhận nhắc nhở + trạng thái đã xem
+model ReminderRecipient {
+  id         String    @id @default(cuid())
+  reminderId String
+  userId     String
+  readAt     DateTime?
+
+  reminder Reminder @relation(fields: [reminderId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([reminderId, userId])
+  @@index([userId, readAt])
+}
+
+/// Tin nhắn sổ liên lạc giữa giáo viên và học sinh/phụ huynh
+model Message {
+  id          String    @id @default(cuid())
+  senderId    String
+  recipientId String
+  /// Học sinh liên quan (để gom theo hồ sơ)
+  studentId   String?
+  body        String
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  sender    User     @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient User     @relation("MessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  student   Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@index([senderId, recipientId, createdAt])
+  @@index([recipientId, readAt])
+}
+
+model Survey {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  /// Danh sách câu hỏi: [{ id, text, type: "single" | "multi" | "text", options?: string[] }]
+  questions   Json
+  /// Đối tượng: STUDENT / TEACHER / null = tất cả
+  audience    Role?
+  classId     String?
+  isAnonymous Boolean  @default(false)
+  startsAt    DateTime
+  endsAt      DateTime
+  createdById String
+  createdAt   DateTime @default(now())
+
+  class     Class?           @relation(fields: [classId], references: [id], onDelete: SetNull)
+  createdBy User             @relation(fields: [createdById], references: [id])
+  responses SurveyResponse[]
+
+  @@index([endsAt])
+}
+
+model SurveyResponse {
+  id          String   @id @default(cuid())
+  surveyId    String
+  userId      String
+  /// { [questionId]: answer }
+  answers     Json
+  submittedAt DateTime @default(now())
+
+  survey Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([surveyId, userId])
+}
+
+model News {
+  id          String   @id @default(cuid())
+  title       String
+  summary     String
+  content     String
+  /// VD "Sự kiện", "Học vụ", "Thành tích"
+  category    String
+  isPinned    Boolean  @default(false)
+  publishedAt DateTime
+  authorId    String
+
+  author User @relation(fields: [authorId], references: [id])
+
+  @@index([publishedAt])
+}
+
+/// Học phí & khoản thu của học sinh
+model Fee {
+  id           String    @id @default(cuid())
+  studentId    String
+  schoolYearId String
+  name         String
+  /// Số tiền (VNĐ)
+  amount       Int
+  dueDate      DateTime? @db.Date
+  status       FeeStatus @default(UNPAID)
+  paidAt       DateTime?
+  method       String?
+  note         String?
+
+  student    Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  schoolYear SchoolYear @relation(fields: [schoolYearId], references: [id])
+
+  @@index([studentId, status])
+}
+
+/// Khóa học (khóa tuyển sinh / học sinh theo năm nhập học, VD "Khóa 2025–2028")
+model Course {
+  id           String   @id @default(cuid())
+  schoolYearId String
+  name         String
+  description  String?
+  startDate    DateTime @db.Date
+  endDate      DateTime @db.Date
+
+  schoolYear SchoolYear @relation(fields: [schoolYearId], references: [id])
+
+  @@unique([schoolYearId, name])
+}
+
+/// Nhật ký hoạt động: mọi thay đổi dữ liệu đều được ghi lại
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  /// VD "auth.login", "students.update", "POST /api/users"
+  action    String
+  /// Đối tượng bị tác động, VD "Student"
+  entity    String?
+  entityId  String?
+  detail    String?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId])
+}

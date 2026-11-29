@@ -1,0 +1,6 @@
+# Luôn dùng LF trong kho để Prettier/ESLint không báo lỗi trên Windows
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.xlsx binary

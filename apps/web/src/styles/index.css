@@ -1,0 +1,57 @@
+@import './theme.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-sm text-txt antialiased;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--pri);
+    outline-offset: 2px;
+  }
+  select option {
+    background: #fff;
+    color: #111;
+  }
+}
+
+@layer components {
+  /* Ô nhập liệu chuẩn */
+  .input {
+    @apply w-full rounded-md border border-line2 bg-inp px-3 py-2 text-[13px] text-txt outline-none placeholder:text-dim focus:border-pri;
+  }
+  .input[readonly] {
+    @apply bg-inp2 text-mut;
+  }
+  .input-error {
+    @apply border-red;
+    background-color: #ff5a5f14;
+  }
+  .field-label {
+    @apply flex min-w-0 flex-col gap-1.5 text-xs font-medium text-mut;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

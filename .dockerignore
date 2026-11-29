@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+.git
+.husky/_
+docs/prototype
+**/playwright-report
+**/test-results

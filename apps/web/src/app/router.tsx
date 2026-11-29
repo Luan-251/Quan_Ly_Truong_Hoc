@@ -1,0 +1,76 @@
+import { ROLE_PATH_PREFIX, ROLES, type Role } from '@school/shared';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
+import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { homePathOf } from '@/features/auth/hooks';
+import { useCurrentUser } from '@/features/auth/store';
+import { HomePage } from '@/features/dashboard/pages/HomePage';
+import { ComingSoonPage } from '@/features/dashboard/pages/ComingSoonPage';
+import { NotFoundPage } from '@/features/dashboard/pages/NotFoundPage';
+import { GuestOnly, RequireAuth, RequireRole } from './guards';
+import { AppLayout } from './layouts/AppLayout';
+import { AuthLayout } from './layouts/AuthLayout';
+
+/** "/" → trang chủ theo vai trò (hoặc trang đăng nhập nếu chưa đăng nhập). */
+function RootRedirect() {
+  const user = useCurrentUser();
+  return <Navigate to={user ? homePathOf(user.role) : '/dang-nhap'} replace />;
+}
+
+/** Khu vực của một vai trò: /hs/*, /gv/*, /qt/* */
+function roleRoutes(role: Role) {
+  return {
+    path: `/${ROLE_PATH_PREFIX[role]}`,
+    element: (
+      <RequireAuth>
+        <RequireRole role={role}>
+          <AppLayout />
+        </RequireRole>
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <HomePage /> },
+      // Các trang chức năng sẽ làm ở GĐ2–GĐ4; tạm thời hiện trang "đang xây dựng"
+      { path: ':pageKey', element: <ComingSoonPage role={role} /> },
+    ],
+  };
+}
+
+export const router = createBrowserRouter(
+  [
+    { path: '/', element: <RootRedirect /> },
+    {
+      element: <AuthLayout />,
+      children: [
+        {
+          path: '/dang-nhap',
+          element: (
+            <GuestOnly>
+              <LoginPage />
+            </GuestOnly>
+          ),
+        },
+        {
+          path: '/doi-mat-khau',
+          element: (
+            <RequireAuth>
+              <ChangePasswordPage />
+            </RequireAuth>
+          ),
+        },
+      ],
+    },
+    ...ROLES.map(roleRoutes),
+    { path: '*', element: <NotFoundPage /> },
+  ],
+  {
+    // Bật sớm hành vi của React Router v7 (dễ nâng cấp sau này)
+    future: {
+      v7_relativeSplatPath: true,
+      v7_fetcherPersist: true,
+      v7_normalizeFormMethod: true,
+      v7_partialHydration: true,
+      v7_skipActionErrorRevalidation: true,
+    },
+  },
+);

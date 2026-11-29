@@ -1,0 +1,134 @@
+# Quản Lý Trường Học — Cổng thông tin THPT Sao Mai
+
+Hệ thống quản lý trường THPT (web, sau này đóng gói thành app Android/iOS bằng Capacitor).
+Giao diện chuẩn theo bản mẫu đã duyệt: [`docs/prototype/index.html`](docs/prototype/index.html) (mở bằng trình duyệt).
+
+| Thư mục           | Nội dung                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| `apps/api`        | Backend NestJS + Prisma + PostgreSQL 16                                                      |
+| `apps/web`        | Frontend React 18 + Vite + Tailwind                                                          |
+| `packages/shared` | Kiểu dữ liệu, schema Zod, hằng số dùng chung                                                 |
+| `docs/`           | [Kiến trúc](docs/architecture.md) · [API](docs/api.md) · [CSDL + sơ đồ ER](docs/database.md) |
+
+## Trạng thái
+
+- [x] **GĐ1** — Khung monorepo, công cụ chất lượng, CI, Docker, schema + seed, đăng nhập + phân quyền, layout + sidebar theo vai trò, theme Tối/Sáng
+- [ ] GĐ2 — Trang Học sinh
+- [ ] GĐ3 — Trang Giáo viên (nhập điểm + Excel)
+- [ ] GĐ4 — Trang Quản trị (điều chỉnh lịch)
+- [ ] GĐ5 — Hoàn thiện, e2e Playwright, tài liệu
+- [ ] GĐ6 — App Android/iOS (Capacitor)
+
+## Cần cài trước
+
+- **Node.js 26** (`node -v`)
+- **pnpm 12** (`pnpm -v`)
+- **Git**
+- **Docker Desktop** (phải đang chạy — biểu tượng cá voi ở khay hệ thống)
+
+## Chạy lần đầu (PowerShell hoặc CMD)
+
+```powershell
+# 1. Lấy mã nguồn
+git clone https://github.com/Luan-251/Quan_Ly_Truong_Hoc.git
+cd Quan_Ly_Truong_Hoc
+
+# 2. Cài thư viện
+pnpm install
+
+# 3. Tạo file cấu hình (sau đó mở .env, đổi JWT_ACCESS_SECRET thành chuỗi ngẫu nhiên)
+copy .env.example .env
+#    Tạo chuỗi ngẫu nhiên:
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+
+# 4. Bật PostgreSQL (Docker), tạo bảng và nạp dữ liệu mẫu
+pnpm db:up
+pnpm db:reset
+
+# 5. Chạy API + Web cùng lúc
+pnpm dev
+```
+
+Mở:
+
+- Web: <http://localhost:5173>
+- API: <http://localhost:3000/api> — Swagger: <http://localhost:3000/api/docs>
+
+Dừng: bấm `Ctrl + C` trong cửa sổ đang chạy `pnpm dev`; tắt CSDL: `pnpm db:down` (dữ liệu vẫn được giữ).
+
+## Tài khoản mẫu
+
+Mật khẩu của **mọi** tài khoản mẫu: **`saomai2026`** (chỉ dùng thử, không phải mật khẩu thật).
+
+| Vai trò   | Mã đăng nhập | Người dùng                       |
+| --------- | ------------ | -------------------------------- |
+| Học sinh  | `HS2025113`  | Nguyễn Minh Anh — lớp 11A3       |
+| Giáo viên | `GV0412`     | Trần Thu Hà — GVCN 11A3, dạy Hóa |
+| Quản trị  | `admin.phuc` | Lê Hoàng Phúc                    |
+
+Lần đầu đăng nhập hệ thống **bắt buộc đổi mật khẩu** (tối thiểu 8 ký tự, có chữ và số).
+Muốn đưa mọi tài khoản về mật khẩu mẫu: chạy lại `pnpm db:seed`.
+
+Ngoài ra seed còn tạo: năm học 2026–2027 (2 học kỳ, 9 tiết/ngày), 15 môn, 68 giáo viên, 36 lớp (10A1 → 12A12) kèm GVCN và
+thời khóa biểu, ~1.400 học sinh. Lớp **11A3** có đủ: điểm HK1, nhắc nhở, sổ liên lạc, lịch thi, đổi tiết/dạy bù,
+học phí, khảo sát. Mọi học sinh khác có mã dạng `HS2026xxx` (khối 10), `HS2025xxx` (khối 11), `HS2024xxx` (khối 12).
+
+## Thử nhanh Giai đoạn 1
+
+1. Đăng nhập `HS2025113` / `saomai2026` (vai trò Học sinh) → bị chuyển sang trang **Đổi mật khẩu lần đầu**.
+2. Đổi mật khẩu → vào **Trang chủ** học sinh, sidebar đúng menu học sinh.
+3. Bấm nút **Tối | Sáng** trên thanh trên cùng → đổi theme, tải lại trang vẫn giữ.
+4. Thử gõ `/qt` trên thanh địa chỉ → bị đưa về `/hs` (sai vai trò).
+5. Đăng xuất (menu tài khoản góc phải) → đăng nhập `admin.phuc` vai trò Quản trị → sidebar quản trị.
+6. Thu nhỏ cửa sổ (hoặc F12 → chế độ điện thoại): sidebar thành menu trượt (nút ☷ góc trái).
+7. Mở Swagger <http://localhost:3000/api/docs> → `POST /auth/login` → _Authorize_ → thử `GET /audit-logs` (chỉ quản trị gọi được).
+
+Các trang chức năng (Thời khóa biểu, Nhập điểm…) hiện là trang “đang xây dựng” — sẽ làm ở GĐ2–GĐ4.
+
+## Lệnh thường dùng
+
+| Lệnh                            | Việc làm                                          |
+| ------------------------------- | ------------------------------------------------- |
+| `pnpm dev`                      | Chạy API + Web (tự tải lại khi sửa code)          |
+| `pnpm dev:api` / `pnpm dev:web` | Chỉ chạy API / chỉ chạy Web                       |
+| `pnpm lint` / `pnpm lint:fix`   | Kiểm tra / tự sửa lỗi ESLint                      |
+| `pnpm format`                   | Định dạng code bằng Prettier                      |
+| `pnpm typecheck`                | Kiểm tra kiểu TypeScript                          |
+| `pnpm test`                     | Chạy test (Vitest cho web + shared, Jest cho api) |
+| `pnpm build`                    | Build tất cả                                      |
+| `pnpm db:up` / `pnpm db:down`   | Bật / tắt PostgreSQL                              |
+| `pnpm db:migrate`               | Tạo migration sau khi sửa `schema.prisma`         |
+| `pnpm db:seed`                  | Nạp lại dữ liệu mẫu                               |
+| `pnpm db:reset`                 | Xóa sạch CSDL, migrate + seed lại                 |
+
+## Chạy toàn bộ bằng Docker
+
+```powershell
+docker compose up -d --build
+```
+
+- Web: <http://localhost:8080> (nginx phục vụ web, chuyển `/api` sang container API)
+- API tự chạy migration khi khởi động. Nạp dữ liệu mẫu lần đầu:
+
+```powershell
+pnpm db:seed
+```
+
+(Lệnh trên chạy từ máy Windows, kết nối CSDL qua cổng `5433` như trong `.env`.)
+
+## Quy trình làm việc
+
+- Commit theo **Conventional Commits**: `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...` — Husky + commitlint kiểm tra tự động.
+- Trước mỗi commit, Husky chạy **lint-staged** (ESLint + Prettier cho file đã sửa).
+- GitHub Actions (`.github/workflows/ci.yml`) chạy lint + format + typecheck + test + build, và thử migrate + seed trên PostgreSQL 16 mỗi lần push.
+- Code, tên biến, commit: tiếng Anh. Giao diện, dữ liệu mẫu, chú thích chỗ khó: tiếng Việt.
+
+## Gặp lỗi thường gặp
+
+| Lỗi                                             | Cách xử lý                                                                             |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `failed to connect to the docker API`           | Mở Docker Desktop, đợi đến khi báo _Engine running_                                    |
+| `Can't reach database server at localhost:5433` | Chạy `pnpm db:up`, kiểm tra `docker ps`                                                |
+| `Biến môi trường không hợp lệ` khi chạy API     | Chưa tạo `.env` hoặc `JWT_ACCESS_SECRET` ngắn hơn 32 ký tự                             |
+| Đăng nhập báo _gửi quá nhiều yêu cầu_ (429)     | Đợi 1 phút (giới hạn 5 lần/phút)                                                       |
+| Cổng 5433/3000/5173 đã bị dùng                  | Đổi `POSTGRES_PORT` / `API_PORT` trong `.env`, hoặc tắt chương trình đang dùng cổng đó |
