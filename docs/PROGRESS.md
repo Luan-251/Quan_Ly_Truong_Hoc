@@ -33,7 +33,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 3.1 API: helper giáo viên hiện tại + kiểm tra "chỉ thấy lớp mình dạy"; `GET /teachers/me`
 - [x] 3.2 API + Web: Trang chủ giáo viên (theo các lớp đang dạy)
 - [x] 3.3 API + Web: Lịch dạy Tuần / Tháng
-- [ ] 3.4 API: Bảng điểm (danh sách bảng điểm của GV, xem, lưu nháp, nộp & khóa) + test
+- [x] 3.4 API: Bảng điểm (danh sách bảng điểm của GV, xem, lưu nháp, nộp & khóa) + test
 - [ ] 3.5 Web: Nhập điểm (chọn lớp/học kỳ, kiểm tra từng ô, lưu nháp, nộp & khóa)
 - [ ] 3.6 API: Xuất Excel bảng điểm (exceljs: tiêu đề, cố định dòng tiêu đề, ô 0–10, cột TB) + file mẫu
 - [ ] 3.7 API: Nhập Excel — đọc file, tìm dòng "Mã HS", kiểm tra trước khi nhập, xác nhận ghi + test
@@ -97,4 +97,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-3.4 — Seed điểm Hóa HK1 cho 4 lớp còn lại của cô Hà (10A1, 10A4, 11A5, 12A2) trong `apps/api/prisma/seed.ts`; viết test `apps/api/src/modules/grades/grade-sheets.service.spec.ts` (quyền GV, chặn sửa khi khóa, lưu nháp).
+3.5 — Web `features/grades/pages/GradeEntryPage.tsx`: chọn lớp (từ /grade-sheets/teaching) + học kỳ, 4 thẻ số liệu, bảng nhập điểm (ô 0–10, dấu phẩy, viền đỏ khi sai, TB tính ngay bằng calcSubjectAverage), Lưu nháp (PUT), Nộp & khóa (modal xác nhận); route `/gv/nhap-diem`; test vitest cho ô điểm.

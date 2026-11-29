@@ -420,6 +420,36 @@ async function main(): Promise<void> {
   await prisma.grade.createMany({ data: grades });
   console.log(`✓ ${grades.length} điểm của lớp 11A3`);
 
+  // ---------------- Điểm Hóa HK1 các lớp khác của cô Hà (đang nhập dở) ----------------
+  const otherGrades: Prisma.GradeCreateManyInput[] = [];
+  for (const c of ['10A1', '10A4', '11A5', '12A2']) {
+    const sheet = await prisma.gradeSheet.create({
+      data: {
+        classId: cid(c),
+        subjectId: sid('Hóa học'),
+        semesterId: hk1.id,
+        teacherId: ha.id as string,
+        regularColumns: 3,
+      },
+    });
+    const rr = rng(c.split('').reduce((a, ch) => a * 13 + ch.charCodeAt(0), 3));
+    const g = () => Math.min(10, Math.max(4, Math.round((7.3 + (rr() - 0.5) * 4) * 4) / 4));
+    for (const st of students.filter((x) => x.classId === cid(c))) {
+      const push = (type: 'REGULAR' | 'MIDTERM', column: number) =>
+        otherGrades.push({
+          gradeSheetId: sheet.id,
+          studentId: st.id as string,
+          type,
+          column,
+          score: new Prisma.Decimal(g()),
+        });
+      push('REGULAR', 1);
+      if (rr() < 0.85) push('REGULAR', 2);
+      push('MIDTERM', 1);
+    }
+  }
+  await prisma.grade.createMany({ data: otherGrades });
+
   // ---------------- Năm học trước 2025–2026 (lớp 10A3 = học sinh 11A3 hiện tại) ----------------
   // Dùng cho biểu đồ "Kết quả học tập" theo học kỳ ở trang chủ / trang kết quả của học sinh.
   const prevYear = await prisma.schoolYear.create({
