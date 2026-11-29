@@ -91,4 +91,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-2.9 — Migration: FeeStatus.PENDING, LeaveRequest.session/submittedBy, model ProfileUpdateRequest; API `apps/api/src/modules/dashboard` (GET /dashboard/student) + `reminders` (GET /reminders/me, unread-count, đánh dấu đã xem) + `exams` (GET /exams/me); web `features/dashboard/pages/StudentHomePage.tsx`.
+2.9 (đang làm) — ĐÃ XONG: migration requests_and_pending_fee (FeeStatus.PENDING, LeaveRequest.session/submittedBy, ProfileUpdateRequest), seed chuyên cần mẫu, kiểu dữ liệu `packages/shared/src/types/student.ts` và schema `packages/shared/src/schemas/student.ts`. CẦN LÀM TIẾP: tạo module API `apps/api/src/modules/{reminders,exams,attendance,fees,messages,surveys,news,dashboard}` theo các kiểu trong types/student.ts (dashboard: GET /dashboard/student), đăng ký trong app.module.ts; rồi web `features/dashboard/pages/StudentHomePage.tsx` thay HomePage cho vai trò STUDENT. Sau đó tiếp 2.10 → 2.17.

@@ -131,6 +131,7 @@ enum ReminderType {
 enum FeeStatus {
   UNPAID // Chưa nộp
   PAID // Đã nộp
+  PENDING // Đã báo chuyển khoản, chờ nhà trường đối soát
   OVERDUE // Quá hạn
   EXEMPT // Miễn
 }
@@ -166,6 +167,8 @@ model User {
   messagesReceived   Message[]           @relation("MessageRecipient")
   surveysCreated     Survey[]
   surveyResponses    SurveyResponse[]
+  updateRequests     ProfileUpdateRequest[] @relation("UpdateRequester")
+  updateReviews      ProfileUpdateRequest[] @relation("UpdateReviewer")
   newsPosts          News[]
   adjustmentsCreated ScheduleAdjustment[]
   overridesCreated   LessonOverride[]
@@ -614,7 +617,11 @@ model LeaveRequest {
   studentId    String
   fromDate     DateTime      @db.Date
   toDate       DateTime      @db.Date
+  /// Buổi nghỉ: null = cả ngày
+  session      SessionOfDay?
   reason       String
+  /// Người viết đơn, VD "Phụ huynh – Nguyễn Văn Tùng" hoặc "Học sinh"
+  submittedBy  String?
   status       RequestStatus @default(PENDING)
   reviewedById String?
   reviewedAt   DateTime?
@@ -766,6 +773,25 @@ model Course {
   schoolYear SchoolYear @relation(fields: [schoolYearId], references: [id])
 
   @@unique([schoolYearId, name])
+}
+
+/// Yêu cầu cập nhật hồ sơ (học sinh / giáo viên gửi, quản trị duyệt)
+model ProfileUpdateRequest {
+  id           String        @id @default(cuid())
+  userId       String
+  /// Thông tin cần sửa, VD "Địa chỉ"
+  field        String
+  /// Nội dung đúng
+  value        String
+  status       RequestStatus @default(PENDING)
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime      @default(now())
+
+  user       User  @relation("UpdateRequester", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("UpdateReviewer", fields: [reviewedById], references: [id])
+
+  @@index([status])
 }
 
 /// Nhật ký hoạt động: mọi thay đổi dữ liệu đều được ghi lại

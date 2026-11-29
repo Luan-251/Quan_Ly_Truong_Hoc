@@ -52,6 +52,7 @@ async function clearAll(): Promise<void> {
   // Xóa theo thứ tự con → cha để không vướng khóa ngoại
   const tables = [
     'AuditLog',
+    'ProfileUpdateRequest',
     'SurveyResponse',
     'Survey',
     'Message',
@@ -621,10 +622,52 @@ async function main(): Promise<void> {
         classId: cid('11A3'),
         date: d('12/11/2026'),
         status: 'EXCUSED',
-        note: 'Thi Olympic Tin học cấp thành phố',
+        note: 'Bị sốt, có giấy khám',
         recordedById: ha.id as string,
       },
+      {
+        studentId: minhAnh.id,
+        classId: cid('11A3'),
+        date: d('13/11/2026'),
+        status: 'EXCUSED',
+        note: 'Theo đơn ngày 12/11',
+        recordedById: ha.id as string,
+      },
+      {
+        studentId: minhAnh.id,
+        classId: cid('11A3'),
+        date: d('25/11/2026'),
+        periodNumber: 1,
+        status: 'LATE',
+        note: 'Đến lớp 07:12',
+        recordedById: ha.id as string,
+      },
+      // Một vài bạn khác trong lớp vắng (để trang GV có dữ liệu)
+      ...studentsOf11A3
+        .filter((s) => s.id !== minhAnh.id)
+        .slice(0, 6)
+        .map((s, i) => ({
+          studentId: s.id,
+          classId: cid('11A3'),
+          date: d(`${String(16 + i).padStart(2, '0')}/11/2026`),
+          status: (i % 3 === 0 ? 'UNEXCUSED' : 'EXCUSED') as 'UNEXCUSED' | 'EXCUSED',
+          note: i % 3 === 0 ? 'Không có lý do' : 'Có giấy phụ huynh',
+          recordedById: ha.id as string,
+        })),
     ],
+  });
+  await prisma.leaveRequest.create({
+    data: {
+      studentId: minhAnh.id,
+      fromDate: d('12/11/2026'),
+      toDate: d('13/11/2026'),
+      reason: 'Bị sốt, có giấy khám bệnh',
+      submittedBy: 'Phụ huynh – Nguyễn Văn Tùng',
+      status: 'APPROVED',
+      reviewedById: ha.id as string,
+      reviewedAt: vnTime('12/11/2026 07:30'),
+      createdAt: vnTime('12/11/2026 06:40'),
+    },
   });
   const phat = studentsOf11A3.find((s) => s.fullName.endsWith('Phát')) ?? studentsOf11A3[5]!;
   await prisma.leaveRequest.create({
@@ -633,6 +676,7 @@ async function main(): Promise<void> {
       fromDate: d('30/11/2026'),
       toDate: d('30/11/2026'),
       reason: 'Cháu bị ốm, xin nghỉ học hôm nay.',
+      submittedBy: 'Phụ huynh',
       createdAt: vnTime('30/11/2026 06:15'),
     },
   });
