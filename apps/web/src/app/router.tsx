@@ -8,6 +8,7 @@ import { useCurrentUser } from '@/features/auth/store';
 import { HomePage } from '@/features/dashboard/pages/HomePage';
 import { ComingSoonPage } from '@/features/dashboard/pages/ComingSoonPage';
 import { NotFoundPage } from '@/features/dashboard/pages/NotFoundPage';
+import { StudentResultsPage } from '@/features/grades/pages/StudentResultsPage';
 import { StudentTimetablePage } from '@/features/timetable/pages/StudentTimetablePage';
 import { GuestOnly, RequireAuth, RequireRole } from './guards';
 import { AppLayout } from './layouts/AppLayout';
@@ -23,6 +24,7 @@ function RootRedirect() {
 const PAGES: Record<Role, Record<string, ReactElement>> = {
   STUDENT: {
     'thoi-khoa-bieu': <StudentTimetablePage />,
+    'ket-qua': <StudentResultsPage />,
   },
   TEACHER: {},
   ADMIN: {},
