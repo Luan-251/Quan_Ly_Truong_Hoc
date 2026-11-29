@@ -16,4 +16,11 @@ export class DashboardController {
   student(@CurrentUser() user: RequestUser) {
     return this.dashboard.student(user.id);
   }
+
+  @Get('teacher')
+  @Roles('TEACHER')
+  @ApiOperation({ summary: 'Số liệu trang chủ giáo viên' })
+  teacher(@CurrentUser() user: RequestUser) {
+    return this.dashboard.teacher(user.id);
+  }
 }

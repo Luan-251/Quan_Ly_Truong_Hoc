@@ -4,6 +4,7 @@ import { Avatar, Badge, Card, Icon, PageHeader } from '@/components/ui';
 import { useCurrentUser } from '@/features/auth/store';
 import { crumbOf, menuPath, PHASE_OF_ROLE } from '@/app/menu';
 import { StudentHomePage } from './StudentHomePage';
+import { TeacherHomePage } from './TeacherHomePage';
 
 /**
  * Trang chủ tạm thời (GĐ1): thông tin tài khoản + ô lối tắt tới các chức năng.
@@ -13,6 +14,7 @@ export function HomePage() {
   const user = useCurrentUser();
   if (!user) return null;
   if (user.role === 'STUDENT') return <StudentHomePage />;
+  if (user.role === 'TEACHER') return <TeacherHomePage />;
   const shortcuts = MENUS[user.role].flatMap((g) => g.items).filter((i) => i.key !== 'home');
   const title = user.role === 'ADMIN' ? 'Bảng điều khiển' : 'Trang chủ';
 

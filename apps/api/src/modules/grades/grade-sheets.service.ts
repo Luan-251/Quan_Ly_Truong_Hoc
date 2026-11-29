@@ -1,0 +1,283 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import {
+  calcSubjectAverage,
+  type GradeSheetKey,
+  type GradeSheetRow,
+  type GradeSheetView,
+  type SaveGradeSheetInput,
+  type TeachingSheetSummary,
+} from '@school/shared';
+import { PrismaService } from '../../common/prisma/prisma.service';
+import { SchoolContextService, teacherTitle } from '../../common/school/school-context.service';
+import type { RequestUser } from '../../common/types';
+import { scoresOf } from './grade-report.service';
+
+/** Số cột TX mặc định: môn ≥ 3 tiết/tuần có 4 cột, còn lại 3 cột */
+export const defaultRegularColumns = (weeklyPeriods: number) => (weeklyPeriods >= 3 ? 4 : 3);
+
+/** Sắp học sinh theo tên (chữ cuối) như sổ điểm */
+export const byName = (a: { fullName: string }, b: { fullName: string }) =>
+  (a.fullName.split(' ').at(-1) ?? '').localeCompare(b.fullName.split(' ').at(-1) ?? '', 'vi') ||
+  a.fullName.localeCompare(b.fullName, 'vi');
+
+/**
+ * Bảng điểm (lớp × môn × học kỳ): xem, lưu nháp, nộp & khóa.
+ * Giáo viên chỉ thao tác được bảng điểm của môn mình được phân công dạy ở lớp đó;
+ * quản trị xem được mọi bảng điểm.
+ */
+@Injectable()
+export class GradeSheetsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ctx: SchoolContextService,
+  ) {}
+
+  /** Kiểm tra quyền + trả về thông tin lớp, môn, học kỳ, giáo viên phụ trách */
+  async resolve(user: RequestUser, key: GradeSheetKey) {
+    const year = await this.ctx.currentYear();
+    const semester = year.semesters.find((s) => s.id === key.semesterId);
+    if (!semester) throw new BadRequestException('Học kỳ không thuộc năm học hiện tại');
+    const assignment = await this.prisma.teachingAssignment.findUnique({
+      where: { classId_subjectId: { classId: key.classId, subjectId: key.subjectId } },
+      include: {
+        class: true,
+        subject: true,
+        teacher: { select: { id: true, fullName: true, gender: true } },
+      },
+    });
+    if (!assignment || assignment.class.schoolYearId !== year.id) {
+      throw new NotFoundException('Không có phân công giảng dạy cho lớp và môn này');
+    }
+    if (!assignment.subject.isScored) {
+      throw new BadRequestException('Môn này đánh giá bằng nhận xét, không nhập điểm số');
+    }
+    if (user.role === 'TEACHER') {
+      const teacher = await this.ctx.requireTeacher(user.id);
+      if (assignment.teacherId !== teacher.id) {
+        throw new ForbiddenException('Bạn không được phân công dạy môn này ở lớp này');
+      }
+    } else if (user.role !== 'ADMIN') {
+      throw new ForbiddenException('Không có quyền');
+    }
+    return { assignment, semester, year };
+  }
+
+  private findSheet(key: GradeSheetKey) {
+    return this.prisma.gradeSheet.findUnique({
+      where: {
+        classId_subjectId_semesterId: {
+          classId: key.classId,
+          subjectId: key.subjectId,
+          semesterId: key.semesterId,
+        },
+      },
+      include: { grades: true },
+    });
+  }
+
+  async view(user: RequestUser, key: GradeSheetKey): Promise<GradeSheetView> {
+    const { assignment, semester, year } = await this.resolve(user, key);
+    const [sheet, students] = await Promise.all([
+      this.findSheet(key),
+      this.prisma.student.findMany({
+        where: { classId: key.classId },
+        select: {
+          id: true,
+          code: true,
+          fullName: true,
+          user: { select: { avatarColor: true } },
+        },
+      }),
+    ]);
+    const regularColumns =
+      sheet?.regularColumns ?? defaultRegularColumns(assignment.subject.weeklyPeriods);
+    const rows: GradeSheetRow[] = students.sort(byName).map((s) => ({
+      studentId: s.id,
+      code: s.code,
+      fullName: s.fullName,
+      avatarColor: s.user.avatarColor,
+      ...scoresOf(sheet?.grades ?? [], s.id, regularColumns),
+    }));
+    return {
+      classId: assignment.classId,
+      className: assignment.class.name,
+      subject: {
+        id: assignment.subject.id,
+        code: assignment.subject.code,
+        name: assignment.subject.name,
+        shortName: assignment.subject.shortName,
+        color: assignment.subject.color,
+      },
+      semester: { id: semester.id, name: semester.name, schoolYearName: year.name },
+      teacherName: teacherTitle(assignment.teacher),
+      status: sheet?.status ?? 'NONE',
+      regularColumns,
+      lockedAt: sheet?.lockedAt?.toISOString() ?? null,
+      updatedAt: sheet?.updatedAt.toISOString() ?? null,
+      rows,
+    };
+  }
+
+  /**
+   * Lưu nháp: ghi đè toàn bộ điểm của các học sinh được gửi lên.
+   * Không cho lưu khi bảng điểm đã nộp / khóa.
+   */
+  async save(user: RequestUser, input: SaveGradeSheetInput): Promise<GradeSheetView> {
+    const { assignment } = await this.resolve(user, input);
+    const existing = await this.findSheet(input);
+    if (existing && existing.status !== 'DRAFT') {
+      throw new ConflictException('Bảng điểm đã nộp và khóa, không sửa được');
+    }
+    const regularColumns =
+      input.regularColumns ??
+      existing?.regularColumns ??
+      defaultRegularColumns(assignment.subject.weeklyPeriods);
+    const studentIds = new Set(
+      (
+        await this.prisma.student.findMany({
+          where: { classId: input.classId },
+          select: { id: true },
+        })
+      ).map((s) => s.id),
+    );
+    for (const r of input.rows) {
+      if (!studentIds.has(r.studentId)) {
+        throw new BadRequestException('Có học sinh không thuộc lớp này');
+      }
+      if (r.regular.length > regularColumns) {
+        throw new BadRequestException(`Bảng điểm chỉ có ${regularColumns} cột TX`);
+      }
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const sheet =
+        existing ??
+        (await tx.gradeSheet.create({
+          data: {
+            classId: input.classId,
+            subjectId: input.subjectId,
+            semesterId: input.semesterId,
+            teacherId: assignment.teacherId,
+            regularColumns,
+          },
+          include: { grades: true },
+        }));
+      if (existing && existing.regularColumns !== regularColumns) {
+        await tx.gradeSheet.update({ where: { id: sheet.id }, data: { regularColumns } });
+      }
+      const ids = input.rows.map((r) => r.studentId);
+      await tx.grade.deleteMany({ where: { gradeSheetId: sheet.id, studentId: { in: ids } } });
+      const data: Prisma.GradeCreateManyInput[] = [];
+      for (const r of input.rows) {
+        const push = (type: 'REGULAR' | 'MIDTERM' | 'FINAL', column: number, v: number | null) => {
+          if (v !== null) {
+            data.push({
+              gradeSheetId: sheet.id,
+              studentId: r.studentId,
+              type,
+              column,
+              score: new Prisma.Decimal(v),
+            });
+          }
+        };
+        r.regular.forEach((v, i) => push('REGULAR', i + 1, v));
+        push('MIDTERM', 1, r.midterm);
+        push('FINAL', 1, r.final);
+      }
+      if (data.length) await tx.grade.createMany({ data });
+      // Chạm updatedAt để biết lần lưu gần nhất
+      await tx.gradeSheet.update({ where: { id: sheet.id }, data: { status: 'DRAFT' } });
+    });
+    return this.view(user, input);
+  }
+
+  /** Nộp & khóa: sau khi khóa giáo viên không tự sửa được nữa (quản trị mới mở khóa). */
+  async submit(user: RequestUser, key: GradeSheetKey): Promise<GradeSheetView> {
+    await this.resolve(user, key);
+    const sheet = await this.findSheet(key);
+    if (!sheet) throw new BadRequestException('Bảng điểm chưa có dữ liệu, hãy nhập và lưu trước');
+    if (sheet.status !== 'DRAFT') throw new ConflictException('Bảng điểm đã được nộp');
+    const now = new Date();
+    await this.prisma.gradeSheet.update({
+      where: { id: sheet.id },
+      data: { status: 'LOCKED', submittedAt: now, lockedAt: now },
+    });
+    return this.view(user, key);
+  }
+
+  /** Quản trị mở khóa bảng điểm để giáo viên sửa lại */
+  async unlock(user: RequestUser, key: GradeSheetKey): Promise<GradeSheetView> {
+    if (user.role !== 'ADMIN') throw new ForbiddenException('Chỉ quản trị được mở khóa');
+    const sheet = await this.findSheet(key);
+    if (!sheet) throw new NotFoundException('Không tìm thấy bảng điểm');
+    await this.prisma.gradeSheet.update({
+      where: { id: sheet.id },
+      data: { status: 'DRAFT', lockedAt: null, submittedAt: null },
+    });
+    return this.view(user, key);
+  }
+
+  /** Tóm tắt các bảng điểm giáo viên phụ trách trong một học kỳ (trang chủ, chọn lớp nhập điểm) */
+  async teachingSummaries(user: RequestUser, semesterId: string): Promise<TeachingSheetSummary[]> {
+    const teacher = await this.ctx.requireTeacher(user.id);
+    const year = await this.ctx.currentYear();
+    if (!year.semesters.some((s) => s.id === semesterId)) {
+      throw new BadRequestException('Học kỳ không thuộc năm học hiện tại');
+    }
+    const assignments = await this.prisma.teachingAssignment.findMany({
+      where: {
+        teacherId: teacher.id,
+        subject: { isScored: true },
+        class: { schoolYearId: year.id },
+      },
+      include: {
+        class: { include: { _count: { select: { students: true } } } },
+        subject: true,
+      },
+      orderBy: [{ class: { name: 'asc' } }],
+    });
+    const sheets = await this.prisma.gradeSheet.findMany({
+      where: {
+        semesterId,
+        OR: assignments.map((a) => ({ classId: a.classId, subjectId: a.subjectId })),
+      },
+      include: { grades: true },
+    });
+    return assignments.map((a) => {
+      const sheet = sheets.find((s) => s.classId === a.classId && s.subjectId === a.subjectId);
+      const cols = sheet?.regularColumns ?? defaultRegularColumns(a.subject.weeklyPeriods);
+      const studentIds = [...new Set(sheet?.grades.map((g) => g.studentId) ?? [])];
+      const scores = studentIds.map((sid) => scoresOf(sheet?.grades ?? [], sid, cols));
+      const avgs = scores
+        .map((sc) => calcSubjectAverage(sc)?.value)
+        .filter((x): x is number => x !== undefined);
+      const n = a.class._count.students;
+      return {
+        classId: a.classId,
+        className: a.class.name,
+        subject: {
+          id: a.subject.id,
+          code: a.subject.code,
+          name: a.subject.name,
+          shortName: a.subject.shortName,
+          color: a.subject.color,
+        },
+        semesterId,
+        status: sheet?.status ?? 'NONE',
+        regularColumns: cols,
+        studentCount: n,
+        average: avgs.length ? avgs.reduce((x, y) => x + y, 0) / avgs.length : null,
+        completeRegular: scores.filter((sc) => sc.regular.every((v) => v !== null)).length,
+        missingMidterm: n - scores.filter((sc) => sc.midterm !== null).length,
+        missingFinal: n - scores.filter((sc) => sc.final !== null).length,
+      };
+    });
+  }
+}

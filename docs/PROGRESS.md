@@ -31,7 +31,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 ### GĐ3 — Giáo viên
 
 - [x] 3.1 API: helper giáo viên hiện tại + kiểm tra "chỉ thấy lớp mình dạy"; `GET /teachers/me`
-- [ ] 3.2 API + Web: Trang chủ giáo viên (theo các lớp đang dạy)
+- [x] 3.2 API + Web: Trang chủ giáo viên (theo các lớp đang dạy)
 - [ ] 3.3 API + Web: Lịch dạy Tuần / Tháng
 - [ ] 3.4 API: Bảng điểm (danh sách bảng điểm của GV, xem, lưu nháp, nộp & khóa) + test
 - [ ] 3.5 Web: Nhập điểm (chọn lớp/học kỳ, kiểm tra từng ô, lưu nháp, nộp & khóa)
@@ -89,6 +89,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (2.13) Không vẽ mã QR giả (bản mẫu có QR minh họa) vì QR không quét được sẽ gây hiểu nhầm; hiện thông tin chuyển khoản mẫu. Học sinh bấm “Tôi đã chuyển khoản” → trạng thái "Chờ đối soát" (FeeStatus.PENDING), chỉ quản trị xác nhận "Đã nộp".
 - (2.14) Quyền nhắn tin kiểm tra ở backend: HS ↔ GV dạy/chủ nhiệm lớp + quản trị; GV ↔ HS lớp mình dạy, GV cùng tổ, quản trị; luôn được trả lời người đã nhắn cho mình. Màu nền nhạt dùng color-mix vì màu Tailwind lấy từ biến CSS không hỗ trợ /opacity.
 - (3.1) Sổ liên lạc / Khảo sát / Tin tức của giáo viên dùng chung trang với học sinh (truyền role).
+- (3.2) Làm trước phần lõi API bảng điểm (`grade-sheets`: teaching, view, PUT lưu nháp, submit, unlock) vì trang chủ GV cần ĐTB từng lớp. Nộp = khóa luôn (LOCKED), quản trị mở khóa.
 
 ## Lỗi/việc còn tồn
 
@@ -96,4 +97,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-3.2 — API `GET /dashboard/teacher` trong `apps/api/src/modules/dashboard` (số tiết tuần, buổi coi thi tuần, nhắc nhở đã gửi chưa xem, ĐTB môn từng lớp theo học kỳ, % đã nhập điểm, tiến độ giảng dạy); Web `features/dashboard/pages/TeacherHomePage.tsx`, HomePage chọn theo vai trò.
+3.3 — Web `features/timetable/pages/TeacherSchedulePage.tsx` (CalendarPage source=teacher, teacherView, countSuffix định mức); route `/gv/lich-day`; kiểm tra chế độ Tháng.

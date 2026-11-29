@@ -1,14 +1,10 @@
 import { RATING_LABELS, formatDateKey } from '@school/shared';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
-  Avatar,
   Badge,
   Card,
   Donut,
   ErrorState,
-  Icon,
-  KeyValue,
   LoadingState,
   ScoreBars,
   Select,
@@ -20,6 +16,13 @@ import { useMyGradeReport, useMySemesterOptions } from '@/features/grades/hooks'
 import { useStudentProfile } from '@/features/profile/hooks';
 import { errorMessage } from '@/lib/api-client';
 import { RATING_COLOR, fmtScore } from '@/lib/score';
+import {
+  PersonCard,
+  ProgressRows,
+  QuickCard,
+  ShortcutTiles,
+  UnreadCard,
+} from '../components/HomeParts';
 import { useStudentDashboard } from '../hooks';
 
 const p = (key: string) => menuPath('STUDENT', key);
@@ -35,36 +38,6 @@ const TILES: [string, string, string][] = [
   ['nhac-nho', 'Nhắc nhở', 'bell'],
   ['khao-sat', 'Khảo sát', 'survey'],
 ];
-
-/** Thẻ số liệu nhanh có nền màu (Lịch học / Lịch thi trong tuần) */
-function QuickCard({
-  to,
-  tone,
-  label,
-  value,
-  unit,
-}: {
-  to: string;
-  tone: 'cyan' | 'amber';
-  label: string;
-  value: number;
-  unit: string;
-}) {
-  return (
-    <Link
-      to={to}
-      className="rounded-[10px] px-5 pb-5 pt-4 no-underline"
-      style={{
-        color: `var(--${tone})`,
-        background: `color-mix(in srgb, var(--${tone}) 16%, var(--card))`,
-      }}
-    >
-      <div className="text-xs">{label}</div>
-      <div className="num text-[40px] font-semibold leading-tight">{value}</div>
-      <div className="text-xs">{unit} · Xem chi tiết</div>
-    </Link>
-  );
-}
 
 /** Thẻ biểu đồ kết quả học tập theo học kỳ (chọn được học kỳ, gồm các năm trước) */
 function ResultsCard() {
@@ -155,36 +128,15 @@ export function StudentHomePage() {
   return (
     <>
       <div className="grid gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
-        <Card title="Thông tin học sinh">
-          <div className="flex flex-wrap items-start gap-10">
-            <div className="flex flex-col items-center gap-2.5">
-              <Avatar name={s.fullName} color={s.avatarColor} size={120} />
-              <Link to={p('ho-so')} className="text-xs text-pri">
-                Xem chi tiết
-              </Link>
-            </div>
-            {[col1, col2].map((col, i) => (
-              <div key={i} className="flex min-w-[220px] flex-1 flex-col gap-3 pt-2">
-                {col.map(([k, v]) => (
-                  <KeyValue key={k} label={k} value={v} />
-                ))}
-              </div>
-            ))}
-          </div>
-        </Card>
+        <PersonCard
+          title="Thông tin học sinh"
+          name={s.fullName}
+          avatarColor={s.avatarColor}
+          detailsTo={p('ho-so')}
+          columns={[col1, col2]}
+        />
         <div className="flex flex-col gap-5">
-          <section className="flex items-center rounded-[10px] border border-line bg-card px-5 py-4">
-            <div className="flex-1">
-              <div>Nhắc nhở mới, chưa xem</div>
-              <div className="num text-[40px] font-semibold leading-tight">{d.unreadReminders}</div>
-              <Link to={p('nhac-nho')} className="text-xs text-pri">
-                Xem chi tiết
-              </Link>
-            </div>
-            <span className="grid h-10 w-10 place-items-center rounded-full border border-line2">
-              <Icon name="bell" size={18} />
-            </span>
-          </section>
+          <UnreadCard count={d.unreadReminders} to={p('nhac-nho')} />
           <div className="grid grid-cols-2 gap-4">
             <QuickCard
               to={p('thoi-khoa-bieu')}
@@ -204,29 +156,7 @@ export function StudentHomePage() {
         </div>
       </div>
 
-      <nav
-        aria-label="Lối tắt"
-        className="grid gap-3.5"
-        style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))' }}
-      >
-        {TILES.map(([key, label, icon]) => (
-          <Link
-            key={key}
-            to={p(key)}
-            className="relative flex flex-col items-center gap-3 rounded-lg border border-transparent bg-card px-2.5 pb-[18px] pt-[22px] text-center text-[13px] text-txt no-underline hover:border-line2 hover:bg-card2"
-          >
-            <span className="text-pri">
-              <Icon name={icon} size={34} />
-            </span>
-            {label}
-            {key === 'nhac-nho' && d.unreadReminders > 0 && (
-              <span className="absolute right-3 top-3 grid h-4 min-w-4 place-items-center rounded-full bg-red px-1 text-[10px] font-bold text-white">
-                {d.unreadReminders}
-              </span>
-            )}
-          </Link>
-        ))}
-      </nav>
+      <ShortcutTiles role="STUDENT" tiles={TILES} badges={{ 'nhac-nho': d.unreadReminders }} />
 
       <div className="grid gap-5 md:grid-cols-2 min-[1100px]:grid-cols-[minmax(0,1.3fr)_320px_minmax(0,1fr)]">
         <ResultsCard />
@@ -236,25 +166,17 @@ export function StudentHomePage() {
             big={`${d.schoolWeek}/${d.totalWeeks}`}
             sub="tuần học"
           />
-          <div className="mt-[18px] flex flex-col gap-2.5">
-            {(
+          <ProgressRows
+            rows={[
               [
-                [
-                  d.semester?.name ?? 'Học kỳ',
-                  d.semester ? `${d.semester.week}/${d.semester.totalWeeks} tuần` : 'Nghỉ',
-                  'green',
-                ],
-                ['Chuyên cần', `${(d.attendanceRate * 100).toFixed(1)}%`, 'pri'],
-                ['Vắng có phép', `${d.excusedSessions} buổi`, 'amber'],
-              ] as const
-            ).map(([a, b, c]) => (
-              <div key={a} className="flex items-center gap-2.5">
-                <i className="h-2 w-2 rounded-full" style={{ background: `var(--${c})` }} />
-                <span className="flex-1 text-mut">{a}</span>
-                <b className="num">{b}</b>
-              </div>
-            ))}
-          </div>
+                d.semester?.name ?? 'Học kỳ',
+                d.semester ? `${d.semester.week}/${d.semester.totalWeeks} tuần` : 'Nghỉ',
+                'green',
+              ],
+              ['Chuyên cần', `${(d.attendanceRate * 100).toFixed(1)}%`, 'pri'],
+              ['Vắng có phép', `${d.excusedSessions} buổi`, 'amber'],
+            ]}
+          />
         </Card>
         <Card title="Môn đang học">
           <Table
