@@ -7,6 +7,7 @@ import {
   isoDayOfWeek,
   monthRange,
   parseDmy,
+  schoolWeekNumber,
   startOfWeek,
   todayKey,
 } from './dates';
@@ -35,5 +36,14 @@ describe('date keys', () => {
     expect(monthRange(2027, 2)).toEqual({ from: '2027-02-01', to: '2027-02-28' });
     // 18:00 UTC ngày 29/11 = 01:00 ngày 30/11 giờ Việt Nam
     expect(todayKey(new Date('2026-11-29T18:00:00Z'))).toBe('2026-11-30');
+  });
+});
+
+describe('schoolWeekNumber', () => {
+  it('counts weeks from the first Monday of the school year', () => {
+    expect(schoolWeekNumber('2026-09-05', '2026-09-07')).toBe(1);
+    expect(schoolWeekNumber('2026-09-05', '2026-11-30')).toBe(13);
+    expect(schoolWeekNumber('2026-09-05', '2026-12-06')).toBe(13);
+    expect(schoolWeekNumber('2026-09-07', '2026-09-07')).toBe(1);
   });
 });

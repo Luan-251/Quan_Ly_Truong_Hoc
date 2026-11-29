@@ -95,3 +95,15 @@ export function timeToMinutes(time: string): number {
   const [h = 0, m = 0] = time.split(':').map(Number);
   return h * 60 + m;
 }
+
+/**
+ * Số thứ tự tuần học trong năm học. Tuần 1 bắt đầu từ Thứ 2 đầu tiên của năm học
+ * (năm học khai giảng Thứ 7 05/09/2026 → tuần 1 bắt đầu Thứ 2 07/09/2026).
+ */
+export function schoolWeekNumber(yearStart: DateKey, date: DateKey): number {
+  const firstMonday = startOfWeek(addDays(yearStart, 6));
+  return Math.floor(daysBetween(firstMonday, startOfWeek(date)) / 7) + 1;
+}
+
+/** Tổng số tuần học của năm học theo khung kế hoạch (35 tuần). */
+export const SCHOOL_WEEKS_PER_YEAR = 35;

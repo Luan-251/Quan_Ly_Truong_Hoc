@@ -15,8 +15,8 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 2.3 Shared: xếp loại học tập Thông tư 22, tính tuần học, tiện ích ngày (đầu tuần, thứ) + test
 - [x] 2.4 API thời khóa biểu: `GET /timetable/me?from=` (tuần, đã áp đổi tiết/thi/nghỉ lễ), `GET /timetable/me/month?year=&month=`
 - [x] 2.5 Web UI dùng chung: Table, DatePicker (gõ + chọn), InfoBox, StatCard, BarChart, Donut, Chip trạng thái
-- [ ] 2.6 Web: Thời khóa biểu tuần (bảng Ca học × Ngày, gộp tiết liền nhau, nền ca rô) + chi tiết tiết
-- [ ] 2.7 Web: Lịch tháng (tô màu ngày học/thi/nghỉ/CN, bấm ngày xem chi tiết) + nút Tuần/Tháng
+- [x] 2.6 Web: Thời khóa biểu tuần (bảng Ca học × Ngày, gộp tiết liền nhau, nền ca rô) + chi tiết tiết
+- [x] 2.7 Web: Lịch tháng (tô màu ngày học/thi/nghỉ/CN, bấm ngày xem chi tiết) + nút Tuần/Tháng
 - [ ] 2.8 API + Web: Kết quả học tập (chọn học kỳ, TX/GK/CK/TB, xếp loại TT22, cả năm)
 - [ ] 2.9 API + Web: Trang chủ học sinh (thông tin, nhắc nhở chưa xem, số tiết + buổi thi trong tuần, lối tắt, biểu đồ theo học kỳ, tiến độ năm học, môn đang học)
 - [ ] 2.10 API + Web: Lịch thi (sắp tới / đã thi, đếm ngày)
@@ -82,6 +82,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (2.1) Điểm năm trước lưu bằng chính bảng GradeSheet/Grade gắn với lớp 10A3 của năm 2025–2026 (không cần bảng riêng). Thêm bảng StudentEvaluation để lưu rèn luyện + nhận xét GVCN + môn đánh giá bằng nhận xét. Mọi truy vấn lớp phải lọc theo năm học hiện tại.
 - (2.4) API TKB trả về tiết CỤ THỂ theo khoảng ngày (`/timetable/me?from&to`, tối đa 62 ngày) — web tự dựng tuần/tháng từ cùng một API. Ngày thi cuối kỳ tập trung: các tiết thường của lớp được ẩn, chỉ hiện buổi thi. Thêm cột hồ sơ (nơi sinh, dân tộc, trường THCS; GV: ngày sinh, chức vụ, trình độ...), Class.combination, Subject.sortOrder.
 - (2.5) Biểu đồ điểm, vòng tiến độ dựng bằng div/CSS thuần (không thêm thư viện biểu đồ) để nhẹ và chạy tốt trong app Capacitor. DatePicker tự viết (không dùng input type=date) để giống nhau mọi trình duyệt.
+- (2.6) Tuần/tháng đang xem lưu trên URL (?xem=thang&ngay=...) để nút Quay lại giữ đúng vị trí. Cài @playwright/test 1.65.1 (gói mới, không nâng major) để chụp ảnh kiểm tra trình duyệt và làm e2e ở GĐ5.
 
 ## Lỗi/việc còn tồn
 
@@ -89,4 +90,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-2.6 — `apps/web/src/features/timetable`: api.ts (GET /timetable/me), hooks.ts (useSchoolYear, useTimetable), components/WeekGrid.tsx (bảng Ca học × Ngày, gộp tiết liền nhau), LessonDetailModal.tsx, pages/StudentTimetablePage.tsx; nối route `/hs/thoi-khoa-bieu` trong app/router.tsx.
+2.8 — Web Kết quả học tập: `apps/web/src/features/grades` (api.ts: /grades/me/options, /grades/me; hooks.ts; pages/StudentResultsPage.tsx: chọn học kỳ, 4 thẻ số liệu, biểu đồ, môn nhận xét + nhận xét GVCN, bảng điểm chi tiết / cả năm); route `/hs/ket-qua`.

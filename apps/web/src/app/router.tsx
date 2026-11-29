@@ -1,4 +1,5 @@
 import { ROLE_PATH_PREFIX, ROLES, type Role } from '@school/shared';
+import type { ReactElement } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
@@ -7,6 +8,7 @@ import { useCurrentUser } from '@/features/auth/store';
 import { HomePage } from '@/features/dashboard/pages/HomePage';
 import { ComingSoonPage } from '@/features/dashboard/pages/ComingSoonPage';
 import { NotFoundPage } from '@/features/dashboard/pages/NotFoundPage';
+import { StudentTimetablePage } from '@/features/timetable/pages/StudentTimetablePage';
 import { GuestOnly, RequireAuth, RequireRole } from './guards';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
@@ -16,6 +18,15 @@ function RootRedirect() {
   const user = useCurrentUser();
   return <Navigate to={user ? homePathOf(user.role) : '/dang-nhap'} replace />;
 }
+
+/** Các trang chức năng theo vai trò (key = đường dẫn con, khớp với menu trong packages/shared). */
+const PAGES: Record<Role, Record<string, ReactElement>> = {
+  STUDENT: {
+    'thoi-khoa-bieu': <StudentTimetablePage />,
+  },
+  TEACHER: {},
+  ADMIN: {},
+};
 
 /** Khu vực của một vai trò: /hs/*, /gv/*, /qt/* */
 function roleRoutes(role: Role) {
@@ -30,7 +41,8 @@ function roleRoutes(role: Role) {
     ),
     children: [
       { index: true, element: <HomePage /> },
-      // Các trang chức năng sẽ làm ở GĐ2–GĐ4; tạm thời hiện trang "đang xây dựng"
+      ...Object.entries(PAGES[role]).map(([path, element]) => ({ path, element })),
+      // Trang chưa làm xong: hiện trang "đang xây dựng"
       { path: ':pageKey', element: <ComingSoonPage role={role} /> },
     ],
   };
