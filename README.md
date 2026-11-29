@@ -13,7 +13,7 @@ Giao diện chuẩn theo bản mẫu đã duyệt: [`docs/prototype/index.html`]
 ## Trạng thái
 
 - [x] **GĐ1** — Khung monorepo, công cụ chất lượng, CI, Docker, schema + seed, đăng nhập + phân quyền, layout + sidebar theo vai trò, theme Tối/Sáng
-- [ ] GĐ2 — Trang Học sinh
+- [x] **GĐ2** — Trang Học sinh ([báo cáo](docs/reports/GD2.md))
 - [ ] GĐ3 — Trang Giáo viên (nhập điểm + Excel)
 - [ ] GĐ4 — Trang Quản trị (điều chỉnh lịch)
 - [ ] GĐ5 — Hoàn thiện, e2e Playwright, tài liệu
@@ -83,7 +83,17 @@ học phí, khảo sát. Mọi học sinh khác có mã dạng `HS2026xxx` (kh�
 6. Thu nhỏ cửa sổ (hoặc F12 → chế độ điện thoại): sidebar thành menu trượt (nút ☷ góc trái).
 7. Mở Swagger <http://localhost:3000/api/docs> → `POST /auth/login` → _Authorize_ → thử `GET /audit-logs` (chỉ quản trị gọi được).
 
-Các trang chức năng (Thời khóa biểu, Nhập điểm…) hiện là trang “đang xây dựng” — sẽ làm ở GĐ2–GĐ4.
+## Thử nhanh Giai đoạn 2 (Học sinh)
+
+Đăng nhập `HS2025113` rồi thử:
+
+1. **Trang chủ**: số nhắc nhở chưa xem, số tiết / buổi thi trong tuần, biểu đồ kết quả (chọn HK1 2026–2027, HK2/HK1 2025–2026).
+2. **Thời khóa biểu**: bấm ‹ › đến tuần 30/11 – 06/12/2026 → thấy Đổi tiết (Tin, T2 tiết 6), Đã dời (T4 tiết 6), Dạy bù (T6 tiết 7), KT 15 phút. Chuyển **Tháng** → bấm một ngày.
+3. **Kết quả học tập**: chọn "Cả năm (2025 – 2026)".
+4. **Chuyên cần** → _Gửi đơn xin nghỉ_ (gõ ngày dd/mm/yyyy hoặc chọn từ lịch).
+5. **Sổ liên lạc**, **Nhắc nhở** (số đỏ trên menu giảm khi xem), **Khảo sát**, **Tin tức**, **Học phí** (_Thanh toán_ → _Tôi đã chuyển khoản_ → "Chờ đối soát").
+
+Các trang của Giáo viên và Quản trị hiện là trang “đang xây dựng” — sẽ làm ở GĐ3–GĐ4.
 
 ## Lệnh thường dùng
 

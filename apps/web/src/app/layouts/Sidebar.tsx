@@ -33,9 +33,10 @@ export function Sidebar({ role, open, onNavigate }: SidebarProps) {
         aria-label="Menu chính"
         className={cn(
           'w-[248px] flex-none overflow-auto border-r border-line bg-top pb-6 pt-2.5',
-          'fixed left-0 top-[60px] z-[35] h-[calc(100dvh-60px)] shadow-[8px_0_24px_#0008] transition-transform',
+          'fixed left-0 top-[60px] z-[35] h-[calc(100dvh-60px)] transition-transform',
           'nav:sticky nav:shadow-none nav:transition-none',
-          open ? 'translate-x-0' : '-translate-x-full nav:hidden',
+          // Chỉ đổ bóng khi menu trượt đang mở (tránh vệt bóng ở mép trái khi đóng)
+          open ? 'translate-x-0 shadow-[8px_0_24px_#0008]' : '-translate-x-full nav:hidden',
         )}
       >
         {MENUS[role].map((g, gi) => (

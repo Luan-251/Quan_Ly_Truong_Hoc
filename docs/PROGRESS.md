@@ -4,7 +4,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Giai đoạn hiện tại
 
-**GĐ2 — Toàn bộ trang Học sinh**
+**GĐ3 — Toàn bộ trang Giáo viên** (GĐ2 xong — xem docs/reports/GD2.md)
 
 ## Checklist
 
@@ -26,7 +26,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 2.14 API + Web: Sổ liên lạc (hội thoại, gửi tin, tin nhắn mới)
 - [x] 2.15 API + Web: Nhắc nhở (lọc, đánh dấu đã xem, số chưa xem trên sidebar/topbar)
 - [x] 2.16 API + Web: Khảo sát (danh sách, làm khảo sát) + Tin tức (lọc chuyên mục, chi tiết)
-- [ ] 2.17 Kiểm tra cuối GĐ2 (lint/format/typecheck/test/build, trình duyệt 3 vai trò + điện thoại), báo cáo `docs/reports/GD2.md`
+- [x] 2.17 Kiểm tra cuối GĐ2 (lint/format/typecheck/test/build, trình duyệt 3 vai trò + điện thoại), báo cáo `docs/reports/GD2.md`
 
 ### GĐ3 — Giáo viên
 
@@ -91,8 +91,8 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Lỗi/việc còn tồn
 
-- (chưa có)
+- (GĐ2) Gói JS web > 500 kB → chia nhỏ theo trang (React.lazy) ở GĐ5.
 
 ## Bước tiếp theo
 
-2.17 — Kiểm tra cuối GĐ2: pnpm lint, format:check, typecheck, test, build; chụp trình duyệt các trang /hs/* khổ máy tính + điện thoại (390px) + theme Sáng, đăng nhập GV/QT kiểm tra không lỗi; viết `docs/reports/GD2.md`; cập nhật README (mục trạng thái + thử nhanh GĐ2).
+3.1 — API: `GET /teachers/me` (module `apps/api/src/modules/teachers`: hồ sơ GV, lớp dạy, lớp chủ nhiệm), helper kiểm tra GV dạy lớp (`SchoolContextService.assertTeacherOfClass`); Web: `features/profile/pages/TeacherProfilePage.tsx` dùng ProfileView; route `/gv/ho-so`.
