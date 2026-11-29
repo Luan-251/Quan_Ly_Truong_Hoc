@@ -18,7 +18,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 2.6 Web: Thời khóa biểu tuần (bảng Ca học × Ngày, gộp tiết liền nhau, nền ca rô) + chi tiết tiết
 - [x] 2.7 Web: Lịch tháng (tô màu ngày học/thi/nghỉ/CN, bấm ngày xem chi tiết) + nút Tuần/Tháng
 - [x] 2.8 API + Web: Kết quả học tập (chọn học kỳ, TX/GK/CK/TB, xếp loại TT22, cả năm)
-- [ ] 2.9 API + Web: Trang chủ học sinh (thông tin, nhắc nhở chưa xem, số tiết + buổi thi trong tuần, lối tắt, biểu đồ theo học kỳ, tiến độ năm học, môn đang học)
+- [x] 2.9 API + Web: Trang chủ học sinh (thông tin, nhắc nhở chưa xem, số tiết + buổi thi trong tuần, lối tắt, biểu đồ theo học kỳ, tiến độ năm học, môn đang học)
 - [ ] 2.10 API + Web: Lịch thi (sắp tới / đã thi, đếm ngày)
 - [ ] 2.11 API + Web: Chuyên cần (lịch tháng, thống kê, gửi đơn xin nghỉ)
 - [ ] 2.12 API + Web: Hồ sơ cá nhân (tabs, đổi mật khẩu, yêu cầu cập nhật)
@@ -91,4 +91,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-2.9 (đang làm) — ĐÃ XONG: migration requests_and_pending_fee (FeeStatus.PENDING, LeaveRequest.session/submittedBy, ProfileUpdateRequest), seed chuyên cần mẫu, kiểu dữ liệu `packages/shared/src/types/student.ts` và schema `packages/shared/src/schemas/student.ts`. CẦN LÀM TIẾP: tạo module API `apps/api/src/modules/{reminders,exams,attendance,fees,messages,surveys,news,dashboard}` theo các kiểu trong types/student.ts (dashboard: GET /dashboard/student), đăng ký trong app.module.ts; rồi web `features/dashboard/pages/StudentHomePage.tsx` thay HomePage cho vai trò STUDENT. Sau đó tiếp 2.10 → 2.17.
+2.10 — Web `features/exams/pages/StudentExamsPage.tsx` (GET /exams/me đã có): 3 thẻ buổi thi sắp tới (đếm ngày), tabs Sắp tới / Đã thi, bảng có SBD + điểm; route `/hs/lich-thi`.

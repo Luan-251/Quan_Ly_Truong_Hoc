@@ -1,0 +1,19 @@
+import { Controller, Get } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { CurrentUser, Roles } from '../../common/decorators';
+import type { RequestUser } from '../../common/types';
+import { DashboardService } from './dashboard.service';
+
+@ApiTags('dashboard')
+@ApiBearerAuth()
+@Controller('dashboard')
+export class DashboardController {
+  constructor(private readonly dashboard: DashboardService) {}
+
+  @Get('student')
+  @Roles('STUDENT')
+  @ApiOperation({ summary: 'Số liệu trang chủ học sinh' })
+  student(@CurrentUser() user: RequestUser) {
+    return this.dashboard.student(user.id);
+  }
+}

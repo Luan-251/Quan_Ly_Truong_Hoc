@@ -13,6 +13,10 @@ import { SchoolModule } from './common/school/school.module';
 import { validateEnv, type Env } from './config/env';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { AttendanceModule } from './modules/attendance/attendance.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { ExamsModule } from './modules/exams/exams.module';
+import { RemindersModule } from './modules/reminders/reminders.module';
 import { GradesModule } from './modules/grades/grades.module';
 import { SchoolYearsModule } from './modules/school-years/school-years.module';
 import { StudentsModule } from './modules/students/students.module';
@@ -45,6 +49,10 @@ import { UsersModule } from './modules/users/users.module';
     TimetableModule,
     GradesModule,
     StudentsModule,
+    RemindersModule,
+    ExamsModule,
+    AttendanceModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [
