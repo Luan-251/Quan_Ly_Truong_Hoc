@@ -11,12 +11,15 @@ export function StatCard({
   value,
   tone = 'pri',
   valueClassName,
+  sub,
 }: {
   icon: IconName;
   label: ReactNode;
   value: ReactNode;
   tone?: Tone;
   valueClassName?: string;
+  /** Dòng phụ nhỏ dưới giá trị */
+  sub?: ReactNode;
 }) {
   return (
     <section className="flex min-w-0 items-center gap-3.5 rounded-[10px] border border-line bg-card px-5 py-4">
@@ -32,6 +35,7 @@ export function StatCard({
       <div className="min-w-0">
         <div className="text-xs text-mut">{label}</div>
         <div className={cn('num text-[26px] font-bold leading-tight', valueClassName)}>{value}</div>
+        {sub && <div className="text-xs text-mut">{sub}</div>}
       </div>
     </section>
   );

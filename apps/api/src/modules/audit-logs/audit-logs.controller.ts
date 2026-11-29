@@ -8,6 +8,8 @@ import { AuditLogsService } from './audit-logs.service';
 const listQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  category: z.enum(['auth', 'data', 'tkb', 'namhoc', 'tb', 'other']).optional(),
+  q: z.string().trim().max(100).optional(),
 });
 
 @ApiTags('audit-logs')
@@ -22,6 +24,6 @@ export class AuditLogsController {
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'pageSize', required: false })
   list(@Query(new ZodValidationPipe(listQuerySchema)) q: z.infer<typeof listQuerySchema>) {
-    return this.audit.list(q.page, q.pageSize);
+    return this.audit.list(q);
   }
 }

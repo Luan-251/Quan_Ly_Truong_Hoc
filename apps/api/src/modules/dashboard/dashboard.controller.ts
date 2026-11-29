@@ -23,4 +23,11 @@ export class DashboardController {
   teacher(@CurrentUser() user: RequestUser) {
     return this.dashboard.teacher(user.id);
   }
+
+  @Get('admin')
+  @Roles('ADMIN')
+  @ApiOperation({ summary: 'Số liệu bảng điều khiển quản trị' })
+  admin() {
+    return this.dashboard.admin();
+  }
 }

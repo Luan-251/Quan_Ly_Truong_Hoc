@@ -69,6 +69,18 @@ export class ProfileRequestsService {
       },
       include,
     });
+    // Báo kết quả cho người gửi yêu cầu
+    await this.prisma.reminder.create({
+      data: {
+        title: approve
+          ? 'Yêu cầu cập nhật hồ sơ đã được duyệt'
+          : 'Yêu cầu cập nhật hồ sơ bị từ chối',
+        body: `${row.field}: ${row.value}`,
+        type: 'NOTICE',
+        senderId: reviewerId,
+        recipients: { create: { userId: row.userId } },
+      },
+    });
     return toItem(row);
   }
 }

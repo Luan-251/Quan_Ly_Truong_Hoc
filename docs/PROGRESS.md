@@ -46,7 +46,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ### GĐ4 — Quản trị
 
-- [ ] 4.1 API + Web: Bảng điều khiển quản trị
+- [x] 4.1 API + Web: Bảng điều khiển quản trị
 - [ ] 4.2 API + Web: Hồ sơ học sinh (lọc lớp theo khối, thêm/sửa/xóa)
 - [ ] 4.3 API + Web: Giáo viên (danh sách, sửa, phân công)
 - [ ] 4.4 API + Web: Lớp & môn (khối → thẻ lớp → chi tiết lớp sửa được; môn học)
@@ -98,6 +98,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (3.10) Bỏ khung "Ban cán sự lớp" và "Ghi chú GVCN" của bản mẫu vì CSDL chưa có bảng tương ứng (ghi vào việc còn tồn để cân nhắc). Duyệt đơn → tự ghi vắng có phép cả ngày cho các ngày trong đơn + nhắc nhở cho học sinh. Xuất danh sách lớp dạng CSV ở frontend.
 - (3.11) Nhiệm vụ coi thi hiển thị "Giám thị" (bảng ExamProctor chưa có cột nhiệm vụ); đổi lịch coi thi qua Sổ liên lạc thay vì form đề nghị riêng.
 - (3.12) Gửi nhắc nhở gửi ngay (bỏ tùy chọn hẹn giờ và gửi kèm email của bản mẫu vì chưa có máy chủ email / bộ lập lịch). Mỗi lớp nhận một bản riêng để đếm đã xem.
+- (4.1) Nhật ký hiển thị nhãn dễ đọc suy từ mã hành động (describe.ts); duyệt yêu cầu cập nhật hồ sơ chỉ đổi trạng thái + báo người gửi, quản trị tự sửa hồ sơ ở trang Hồ sơ.
 
 ## Lỗi/việc còn tồn
 
@@ -107,4 +108,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-4.1 — API `GET /dashboard/admin` (sĩ số HS/GV/lớp, tỷ lệ chuyên cần hôm nay, bảng điểm đã nộp / tổng, yêu cầu chờ duyệt (đơn cập nhật hồ sơ, học phí chờ đối soát), hoạt động gần đây từ AuditLog, phân bố HS theo khối); Web `features/admin/pages/AdminDashboardPage.tsx`, HomePage chọn theo vai trò ADMIN. Trước đó đọc bản mẫu PAGES['qt-home'] (docs/prototype/index.html ~dòng 855–890).
+4.2 — API quản trị học sinh trong `apps/api/src/modules/students`: GET /students?classId&q (danh sách + thống kê lớp), GET /classes?grade (danh sách lớp năm hiện tại, dùng chung), POST /students (cấp mã tự động theo khóa, tạo tài khoản mật khẩu mẫu buộc đổi), PATCH /students/:id, DELETE /students/:id (chỉ khi chưa có điểm; nếu có điểm → báo dùng trạng thái Chuyển đi); Web `features/admin/pages/AdminStudentsPage.tsx` (chọn lớp theo khối, tìm, bảng, modal thêm/sửa/xóa); route `/qt/hoc-sinh`.
