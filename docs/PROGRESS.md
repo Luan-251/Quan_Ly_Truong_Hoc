@@ -10,7 +10,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ### GĐ2 — Học sinh
 
-- [ ] 2.1 Dữ liệu điểm các học kỳ trước (năm 2025–2026: HK1, HK2 có đủ TX/GK/CK, lớp 10A3) + đánh giá rèn luyện/nhận xét GVCN cho biểu đồ trang chủ
+- [x] 2.1 Dữ liệu điểm các học kỳ trước (năm 2025–2026: HK1, HK2 có đủ TX/GK/CK, lớp 10A3) + đánh giá rèn luyện/nhận xét GVCN cho biểu đồ trang chủ
 - [ ] 2.2 API nền cho học sinh: helper lấy học sinh hiện tại, `GET /students/me` (hồ sơ), `GET /school-years/current` (năm học, học kỳ, giờ tiết)
 - [ ] 2.3 Shared: xếp loại học tập Thông tư 22, tính tuần học, tiện ích ngày (đầu tuần, thứ) + test
 - [ ] 2.4 API thời khóa biểu: `GET /timetable/me?from=` (tuần, đã áp đổi tiết/thi/nghỉ lễ), `GET /timetable/me/month?year=&month=`
@@ -79,6 +79,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 ## Quyết định đã tự chọn
 
 - (0) Đường dẫn trang giữ theo menu GĐ1 (`/hs/thoi-khoa-bieu`, ...); dữ liệu "hôm nay" khi seed là 29/11/2026–30/11/2026 giống bản mẫu, nhưng trang dùng ngày thật của máy.
+- (2.1) Điểm năm trước lưu bằng chính bảng GradeSheet/Grade gắn với lớp 10A3 của năm 2025–2026 (không cần bảng riêng). Thêm bảng StudentEvaluation để lưu rèn luyện + nhận xét GVCN + môn đánh giá bằng nhận xét. Mọi truy vấn lớp phải lọc theo năm học hiện tại.
 
 ## Lỗi/việc còn tồn
 
@@ -86,5 +87,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-2.1 — `apps/api/prisma/seed.ts`: tạo năm học 2025–2026 (không phải năm hiện tại) với HK1/HK2, lớp 10A3 (2025–2026),
-bảng điểm đủ TX/GK/CK cho các học sinh 11A3 hiện tại; thêm model `StudentEvaluation` (xếp loại rèn luyện, nhận xét GVCN theo học kỳ) vào `schema.prisma` + migration.
+2.2 — Tạo `apps/api/src/modules/students` (StudentsService.getMe, helper `requireStudent`), `apps/api/src/modules/school-years` (`GET /school-years/current`: năm học, học kỳ, giờ tiết, ngày nghỉ).

@@ -61,6 +61,7 @@ async function clearAll(): Promise<void> {
     'Course',
     'LeaveRequest',
     'Attendance',
+    'StudentEvaluation',
     'Grade',
     'GradeSheet',
     'ExamProctor',
@@ -397,6 +398,119 @@ async function main(): Promise<void> {
   }
   await prisma.grade.createMany({ data: grades });
   console.log(`✓ ${grades.length} điểm của lớp 11A3`);
+
+  // ---------------- Năm học trước 2025–2026 (lớp 10A3 = học sinh 11A3 hiện tại) ----------------
+  // Dùng cho biểu đồ "Kết quả học tập" theo học kỳ ở trang chủ / trang kết quả của học sinh.
+  const prevYear = await prisma.schoolYear.create({
+    data: {
+      name: '2025–2026',
+      startDate: d('05/09/2025'),
+      endDate: d('31/05/2026'),
+      isCurrent: false,
+    },
+  });
+  const prevHk1 = await prisma.semester.create({
+    data: {
+      schoolYearId: prevYear.id,
+      name: 'Học kỳ I',
+      order: 1,
+      startDate: d('05/09/2025'),
+      endDate: d('10/01/2026'),
+    },
+  });
+  const prevHk2 = await prisma.semester.create({
+    data: {
+      schoolYearId: prevYear.id,
+      name: 'Học kỳ II',
+      order: 2,
+      startDate: d('18/01/2026'),
+      endDate: d('25/05/2026'),
+    },
+  });
+  await prisma.period.createMany({
+    data: DEFAULT_PERIODS.map((p) => ({
+      schoolYearId: prevYear.id,
+      number: p.number,
+      startTime: p.start,
+      endTime: p.end,
+      session: p.session,
+    })),
+  });
+  const class10A3Prev = await prisma.class.create({
+    data: {
+      name: '10A3',
+      grade: 10,
+      schoolYearId: prevYear.id,
+      homeroomTeacherId: ha.id as string,
+      room: 'A105',
+    },
+  });
+  const prevGrades: Prisma.GradeCreateManyInput[] = [];
+  // Điểm năm trước thấp hơn một chút để biểu đồ thể hiện sự tiến bộ
+  for (const [sem, shift] of [
+    [prevHk1, -0.4],
+    [prevHk2, -0.15],
+  ] as const) {
+    for (const s of SUBJECTS.filter((x) => x.isScored)) {
+      const regularColumns = s.weeklyPeriods >= 3 ? 4 : 3;
+      const sheet = await prisma.gradeSheet.create({
+        data: {
+          classId: class10A3Prev.id,
+          subjectId: sid(s.name),
+          semesterId: sem.id,
+          teacherId: teacherOf.get('11A3')?.get(s.name) as string,
+          regularColumns,
+          status: 'LOCKED',
+          submittedAt: sem.endDate,
+          lockedAt: sem.endDate,
+        },
+      });
+      for (const st of studentsOf11A3) {
+        const rr = rng(
+          st.code
+            .split('')
+            .reduce((a, ch) => a * 5 + ch.charCodeAt(0), s.code.length + sem.order * 31),
+        );
+        const base = (BASE[s.name] ?? 8) + shift + (st.id === minhAnh.id ? 0 : (rr() - 0.6) * 2.5);
+        const g = () => Math.min(10, Math.max(3.5, Math.round((base + (rr() - 0.5) * 2) * 4) / 4));
+        const push = (type: 'REGULAR' | 'MIDTERM' | 'FINAL', column: number) =>
+          prevGrades.push({
+            gradeSheetId: sheet.id,
+            studentId: st.id,
+            type,
+            column,
+            score: new Prisma.Decimal(g()),
+          });
+        for (let col = 1; col <= regularColumns; col++) push('REGULAR', col);
+        push('MIDTERM', 1);
+        push('FINAL', 1);
+      }
+    }
+  }
+  await prisma.grade.createMany({ data: prevGrades });
+
+  // Đánh giá rèn luyện + nhận xét GVCN (2 học kỳ năm trước + HK1 hiện tại tạm thời)
+  const REMARKS = { TD: 'PASS', HDTN: 'PASS', GDDP: 'PASS' };
+  const evaluations: Prisma.StudentEvaluationCreateManyInput[] = [];
+  for (const sem of [prevHk1, prevHk2, hk1]) {
+    for (const st of studentsOf11A3) {
+      const rr = rng(st.code.length * 13 + st.code.charCodeAt(7) * 7 + sem.order);
+      const isMinhAnh = st.id === minhAnh.id;
+      evaluations.push({
+        studentId: st.id,
+        semesterId: sem.id,
+        conduct: isMinhAnh || rr() < 0.8 ? 'GOOD' : 'FAIR',
+        homeroomComment: isMinhAnh
+          ? sem.id === hk1.id
+            ? 'Em chăm chỉ, có tinh thần trách nhiệm với tập thể. Cần mạnh dạn hơn trong các hoạt động phong trào và chú ý môn Hóa học.'
+            : 'Em ngoan, học tập tích cực, hòa đồng với bạn bè. Tiếp tục phát huy.'
+          : null,
+        remarks: REMARKS,
+      });
+    }
+  }
+  await prisma.studentEvaluation.createMany({ data: evaluations });
+  console.log(`✓ Năm học 2025–2026: ${prevGrades.length} điểm, ${evaluations.length} đánh giá`);
 
   // ---------------- Điều chỉnh tiết tuần 30/11 – 05/12 (giống bản mẫu) ----------------
   await prisma.lessonOverride.createMany({

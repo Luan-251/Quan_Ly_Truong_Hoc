@@ -114,6 +114,14 @@ enum RequestStatus {
   REJECTED
 }
 
+/// Xếp loại (học tập / rèn luyện) theo Thông tư 22
+enum Rating {
+  GOOD // Tốt
+  FAIR // Khá
+  PASS // Đạt
+  FAIL // Chưa đạt
+}
+
 enum ReminderType {
   EXAM // Thi / kiểm tra
   HOMEWORK // Bài tập
@@ -202,6 +210,7 @@ model Student {
   leaveRequests  LeaveRequest[]
   fees           Fee[]
   messages       Message[]
+  evaluations    StudentEvaluation[]
 
   @@index([classId])
   @@index([fullName])
@@ -335,6 +344,7 @@ model Semester {
   timetableSlots TimetableSlot[]
   gradeSheets    GradeSheet[]
   exams          Exam[]
+  evaluations    StudentEvaluation[]
 
   @@unique([schoolYearId, order])
 }
@@ -537,6 +547,25 @@ model Grade {
 
   @@unique([gradeSheetId, studentId, type, column])
   @@index([studentId])
+}
+
+/// Đánh giá cuối học kỳ của học sinh: rèn luyện, nhận xét GVCN, kết quả các môn đánh giá bằng nhận xét
+model StudentEvaluation {
+  id              String   @id @default(cuid())
+  studentId       String
+  semesterId      String
+  /// Kết quả rèn luyện
+  conduct         Rating
+  /// Nhận xét của giáo viên chủ nhiệm
+  homeroomComment String?
+  /// Kết quả các môn đánh giá bằng nhận xét: { "TD": "PASS", "HDTN": "PASS" } (mã môn → PASS/FAIL)
+  remarks         Json?
+  updatedAt       DateTime @updatedAt
+
+  student  Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  semester Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, semesterId])
 }
 
 model Attendance {

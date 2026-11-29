@@ -55,6 +55,8 @@ erDiagram
   Student ||--o{ Grade : ""
 
   Student ||--o{ Attendance : "chuyên cần"
+  Student ||--o{ StudentEvaluation : "rèn luyện / nhận xét"
+  Semester ||--o{ StudentEvaluation : "theo học kỳ"
   Student ||--o{ LeaveRequest : "đơn xin nghỉ"
   Teacher |o--o{ LeaveRequest : "duyệt"
 
@@ -87,6 +89,7 @@ erDiagram
 |                | `ExamProctor`                           | (`examId`, `teacherId`) unique                                                       |
 | Học tập        | `GradeSheet`                            | (`classId`, `subjectId`, `semesterId`) unique; trạng thái DRAFT → SUBMITTED → LOCKED |
 |                | `Grade`                                 | (`gradeSheetId`, `studentId`, `type`, `column`) unique                               |
+|                | `StudentEvaluation`                     | (`studentId`, `semesterId`) unique; rèn luyện, nhận xét GVCN, môn đánh giá nhận xét  |
 |                | `Attendance`                            | (`studentId`, `date`, `periodNumber`) unique; `periodNumber = 0` = cả ngày           |
 | Liên lạc       | `ReminderRecipient`                     | (`reminderId`, `userId`) unique; index (`userId`, `readAt`) để đếm chưa xem          |
 |                | `SurveyResponse`                        | (`surveyId`, `userId`) unique — mỗi người trả lời 1 lần                              |
