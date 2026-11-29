@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { AuthUser, Role } from '@school/shared';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { hashPassword, temporaryPassword } from '../auth/password';
 
 /** Các quan hệ cần lấy kèm để dựng thông tin hiển thị (lớp, tổ chuyên môn). */
 export const userWithProfile = Prisma.validator<Prisma.UserDefaultArgs>()({
@@ -27,9 +28,17 @@ export class UsersService {
   }
 
   /** Danh sách tài khoản (quản trị), có lọc theo vai trò và từ khóa. */
-  async list(params: { role?: Role; q?: string; page: number; pageSize: number }) {
+  async list(params: {
+    role?: Role;
+    q?: string;
+    status?: 'locked' | 'pending';
+    page: number;
+    pageSize: number;
+  }) {
     const where: Prisma.UserWhereInput = {
       ...(params.role ? { role: params.role } : {}),
+      ...(params.status === 'locked' ? { isActive: false } : {}),
+      ...(params.status === 'pending' ? { mustChangePassword: true } : {}),
       ...(params.q
         ? {
             OR: [
@@ -58,6 +67,43 @@ export class UsersService {
       this.prisma.user.count({ where }),
     ]);
     return { items, total, page: params.page, pageSize: params.pageSize };
+  }
+
+  /** Khóa / mở khóa tài khoản. Khóa → thu hồi mọi phiên đăng nhập (refresh token). */
+  async setLocked(adminId: string, id: string, locked: boolean) {
+    if (id === adminId) throw new BadRequestException('Không thể tự khóa tài khoản của mình');
+    const u = await this.prisma.user.findUnique({ where: { id } });
+    if (!u) throw new NotFoundException('Không tìm thấy tài khoản');
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id }, data: { isActive: !locked } }),
+      ...(locked
+        ? [
+            this.prisma.refreshToken.updateMany({
+              where: { userId: id, revokedAt: null },
+              data: { revokedAt: new Date() },
+            }),
+          ]
+        : []),
+    ]);
+    return { ok: true, isActive: !locked };
+  }
+
+  /** Đặt lại mật khẩu: mật khẩu tạm ngẫu nhiên (trả về 1 lần), buộc đổi khi đăng nhập, thu hồi phiên cũ */
+  async resetPassword(id: string) {
+    const u = await this.prisma.user.findUnique({ where: { id } });
+    if (!u) throw new NotFoundException('Không tìm thấy tài khoản');
+    const password = temporaryPassword();
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id },
+        data: { passwordHash: await hashPassword(password), mustChangePassword: true },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+    return { username: u.username, temporaryPassword: password };
   }
 
   /** Chuyển bản ghi DB thành dữ liệu an toàn gửi cho frontend (không có passwordHash). */

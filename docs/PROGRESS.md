@@ -56,7 +56,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 4.8 Web: Điều chỉnh lịch theo ngày (các bước, cảnh báo, xem trước trước → sau)
 - [x] 4.9 API + Web: Lịch thi (thêm/sửa/xóa, phân công coi thi)
 - [x] 4.10 API + Web: Thông báo & nhắc nhở (tin tức, nhắc nhở toàn trường)
-- [ ] 4.11 API + Web: Tài khoản & phân quyền (khóa/mở, đặt lại mật khẩu)
+- [x] 4.11 API + Web: Tài khoản & phân quyền (khóa/mở, đặt lại mật khẩu)
 - [ ] 4.12 API + Web: Nhật ký hoạt động + Cấu hình
 - [ ] 4.13 Kiểm tra cuối GĐ4, báo cáo `docs/reports/GD4.md`
 
@@ -105,6 +105,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (4.6) Ngày nghỉ & sự kiện kiểm tra nằm trong năm học; phạm vi chọn Toàn trường / Khối. Sửa giờ tiết kiểm tra không chồng nhau, cho chọn thời lượng tiết (30–60 phút).
 - (4.7) Điều chỉnh lịch lưu trong ScheduleAdjustment + các LessonOverride gắn adjustmentId; thay đổi thủ công bị ghi đè được lưu ở cột previous (migration override_previous) để khi xóa điều chỉnh khôi phục đúng như cũ. Dời giờ dùng trạng thái "Rút ngắn" (SHORTENED, đổi giờ tiết) vì danh sách trạng thái theo PROMPT không có "dời giờ"; ghi chú nêu rõ.
 - (4.9) Lịch thi kiểm tra: ngày thuộc học kỳ, không Chủ nhật, không trùng ngày nghỉ; buổi thi tự hiện trên TKB (resolver).
+- (4.11) Khóa tài khoản thu hồi refresh token (đăng xuất ở lần làm mới token, tối đa 15 phút với access token hiện tại). Đặt lại mật khẩu sinh mật khẩu tạm ngẫu nhiên, hiện 1 lần, buộc đổi. Không cho tự khóa mình. Ma trận phân quyền chỉ xem (quyền cố định theo vai trò, kiểm tra ở backend).
 
 ## Lỗi/việc còn tồn
 
@@ -115,4 +116,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-4.11 — API `users`: GET /users (đã có, thêm lọc khóa/chưa đổi MK), POST /users/:id/lock {locked} (khóa/mở, thu hồi refresh token), POST /users/:id/reset-password (mật khẩu tạm, buộc đổi), không cho tự khóa mình; Web `features/admin/pages/AdminAccountsPage.tsx` (lọc vai trò, tìm, bảng tài khoản, nút khóa/mở, đặt lại MK hiện mật khẩu tạm 1 lần, bảng ma trận phân quyền theo vai trò chỉ xem); route `/qt/tai-khoan`.
+4.12 — Web `features/admin/pages/AdminAuditLogPage.tsx` (lọc nhóm, tìm, phân trang, dùng GET /audit-logs đã có nhãn) + `AdminSettingsPage.tsx` (Cấu hình: thông tin trường lưu bảng Setting mới? → quyết định: trang Cấu hình hiển thị thông tin hệ thống chỉ đọc + liên kết tới các trang cài đặt; không thêm bảng); routes `/qt/nhat-ky`, `/qt/cau-hinh`.
