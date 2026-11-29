@@ -1,11 +1,14 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import {
   eachDay,
   fromDateKey,
   isoDayOfWeek,
   toDateKey,
   todayKey,
+  isDateKey,
+  type ClassAttendance,
   type LeaveRequestInput,
+  type SaveAttendanceInput,
   type LeaveRequestItem,
   type MyAttendance,
 } from '@school/shared';
@@ -16,6 +19,7 @@ import {
   type CurrentStudent,
 } from '../../common/school/school-context.service';
 import { holidayApplies } from '../timetable/resolve';
+import { byName } from '../grades/grade-sheets.service';
 
 type LeaveRow = {
   id: string;
@@ -80,7 +84,12 @@ export class AttendanceService {
   ): Promise<Omit<MyAttendance, 'leaveRequests' | 'homeroomTeacher'>> {
     const year = await this.ctx.currentYear();
     const records = await this.prisma.attendance.findMany({
-      where: { studentId: student.id, date: { gte: year.startDate, lte: year.endDate } },
+      where: {
+        studentId: student.id,
+        date: { gte: year.startDate, lte: year.endDate },
+        // Bản ghi "Có mặt" do giáo viên lưu khi điểm danh không cần hiện cho học sinh
+        status: { not: 'PRESENT' },
+      },
       orderBy: [{ date: 'desc' }, { periodNumber: 'asc' }],
     });
     const schoolDays = await this.schoolDaysSoFar(student.class);
@@ -143,5 +152,130 @@ export class AttendanceService {
       include: { student: { select: { fullName: true } } },
     });
     return toLeaveItem(row);
+  }
+
+  /** Kiểm tra ngày điểm danh: ngày có thật, trong năm học, không ở tương lai */
+  private async checkDate(date: string) {
+    if (!isDateKey(date)) throw new BadRequestException('Ngày không hợp lệ');
+    const year = await this.ctx.currentYear();
+    if (date < toDateKey(year.startDate) || date > toDateKey(year.endDate)) {
+      throw new BadRequestException('Ngày nằm ngoài năm học');
+    }
+    if (date > todayKey()) throw new BadRequestException('Không điểm danh trước cho ngày chưa tới');
+  }
+
+  /** Danh sách điểm danh của một lớp (giáo viên dạy lớp đó) */
+  async classSheet(
+    userId: string,
+    classId: string,
+    date: string,
+    periodNumber: number,
+  ): Promise<ClassAttendance> {
+    const teacher = await this.ctx.requireTeacher(userId);
+    const cls = await this.ctx.assertTeacherOfClass(teacher.id, classId);
+    if (!isDateKey(date)) throw new BadRequestException('Ngày không hợp lệ');
+    const [students, records] = await Promise.all([
+      this.prisma.student.findMany({
+        where: { classId },
+        select: { id: true, code: true, fullName: true, user: { select: { avatarColor: true } } },
+      }),
+      this.prisma.attendance.findMany({
+        where: { classId, date: fromDateKey(date), periodNumber },
+      }),
+    ]);
+    const byStudent = new Map(records.map((r) => [r.studentId, r]));
+    const last = records.reduce<Date | null>(
+      (a, r) => (!a || r.createdAt > a ? r.createdAt : a),
+      null,
+    );
+    return {
+      classId,
+      className: cls.name,
+      date,
+      periodNumber,
+      isHomeroom: cls.homeroomTeacherId === teacher.id,
+      savedAt: last?.toISOString() ?? null,
+      students: students.sort(byName).map((s) => ({
+        studentId: s.id,
+        code: s.code,
+        fullName: s.fullName,
+        avatarColor: s.user.avatarColor,
+        status: byStudent.get(s.id)?.status ?? 'PRESENT',
+        note: byStudent.get(s.id)?.note ?? '',
+      })),
+    };
+  }
+
+  /**
+   * Lưu điểm danh (ghi đè bản cũ của cùng ngày + tiết).
+   * Tiết 0 (cả ngày) chỉ GVCN được ghi. Học sinh vắng → gửi nhắc nhở cho học sinh / phụ huynh.
+   */
+  async saveClass(userId: string, input: SaveAttendanceInput): Promise<ClassAttendance> {
+    const teacher = await this.ctx.requireTeacher(userId);
+    const cls = await this.ctx.assertTeacherOfClass(teacher.id, input.classId);
+    if (input.periodNumber === 0 && cls.homeroomTeacherId !== teacher.id) {
+      throw new ForbiddenException('Chỉ GVCN được điểm danh cả ngày');
+    }
+    await this.checkDate(input.date);
+    const students = await this.prisma.student.findMany({
+      where: { classId: input.classId },
+      select: { id: true, userId: true },
+    });
+    const ids = new Set(students.map((s) => s.id));
+    if (input.records.some((r) => !ids.has(r.studentId))) {
+      throw new BadRequestException('Có học sinh không thuộc lớp này');
+    }
+    const date = fromDateKey(input.date);
+    const previous = await this.prisma.attendance.findMany({
+      where: { classId: input.classId, date, periodNumber: input.periodNumber },
+      select: { studentId: true, status: true },
+    });
+    await this.prisma.$transaction([
+      this.prisma.attendance.deleteMany({
+        where: {
+          classId: input.classId,
+          date,
+          periodNumber: input.periodNumber,
+          studentId: { in: input.records.map((r) => r.studentId) },
+        },
+      }),
+      this.prisma.attendance.createMany({
+        data: input.records.map((r) => ({
+          studentId: r.studentId,
+          classId: input.classId,
+          date,
+          periodNumber: input.periodNumber,
+          status: r.status,
+          note: r.note || null,
+          recordedById: teacher.id,
+        })),
+      }),
+    ]);
+    // Báo cho học sinh vắng mới (không báo lại người đã được báo ở lần lưu trước)
+    const wasAbsent = new Set(
+      previous.filter((p) => p.status !== 'PRESENT').map((p) => p.studentId),
+    );
+    const absent = input.records.filter(
+      (r) => (r.status === 'EXCUSED' || r.status === 'UNEXCUSED') && !wasAbsent.has(r.studentId),
+    );
+    if (absent.length) {
+      const when = `${input.date.slice(8)}/${input.date.slice(5, 7)}/${input.date.slice(0, 4)}`;
+      await this.prisma.reminder.create({
+        data: {
+          title: `Ghi nhận vắng học ngày ${when}${input.periodNumber ? ` (tiết ${input.periodNumber})` : ''}`,
+          body: 'Phụ huynh vui lòng liên hệ GVCN qua Sổ liên lạc nếu có thắc mắc.',
+          type: 'NOTICE',
+          senderId: userId,
+          recipients: {
+            createMany: {
+              data: absent.map((a) => ({
+                userId: students.find((s) => s.id === a.studentId)?.userId as string,
+              })),
+            },
+          },
+        },
+      });
+    }
+    return this.classSheet(userId, input.classId, input.date, input.periodNumber);
   }
 }

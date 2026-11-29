@@ -23,6 +23,8 @@ interface DatePickerProps {
   className?: string;
   id?: string;
   disabled?: boolean;
+  /** Nhãn cho trình đọc màn hình khi không hiện label */
+  ariaLabel?: string;
 }
 
 const WEEK = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -40,6 +42,7 @@ export function DatePicker({
   className,
   id,
   disabled,
+  ariaLabel,
 }: DatePickerProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
@@ -105,6 +108,7 @@ export function DatePicker({
         <input
           id={inputId}
           inputMode="numeric"
+          aria-label={ariaLabel}
           placeholder="dd/mm/yyyy"
           autoComplete="off"
           disabled={disabled}

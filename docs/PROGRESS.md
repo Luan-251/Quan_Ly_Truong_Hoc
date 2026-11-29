@@ -38,7 +38,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 3.6 API: Xuất Excel bảng điểm (exceljs: tiêu đề, cố định dòng tiêu đề, ô 0–10, cột TB) + file mẫu
 - [x] 3.7 API: Nhập Excel — đọc file, tìm dòng "Mã HS", kiểm tra trước khi nhập, xác nhận ghi + test
 - [x] 3.8 Web: Hộp hướng dẫn nhập Excel, màn hình "Kiểm tra trước khi nhập"; docs/excel-format.md
-- [ ] 3.9 API + Web: Điểm danh theo ngày và tiết
+- [x] 3.9 API + Web: Điểm danh theo ngày và tiết
 - [ ] 3.10 API + Web: Lớp chủ nhiệm (danh sách HS, duyệt đơn xin nghỉ)
 - [ ] 3.11 API + Web: Lịch coi thi
 - [ ] 3.12 API + Web: Gửi nhắc nhở; Sổ liên lạc / Khảo sát / Tin tức / Hồ sơ cho giáo viên
@@ -94,6 +94,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (3.6) Dùng exceljs 4.4.0. File xuất: tiêu đề 3 dòng, dòng tiêu đề cột ở dòng 4 cố định (cố định luôn 3 cột STT/Mã/Tên), Data Validation 0–10, cột TB môn là công thức Excel.
 - (3.7) Nhập Excel không lưu trạng thái trên máy chủ: bước kiểm tra (apply=0) và bước xác nhận (apply=1) cùng gửi lại file; khi xác nhận máy chủ kiểm tra lại toàn bộ. Có lỗi ô / mã không thuộc lớp / mã trùng → không cho nhập.
 - (3.8) Giống bản mẫu: ô lỗi và dòng mã sai được BỎ QUA (không chặn cả file); chỉ chặn khi không có điểm nào để nhập. Chỉ nhận .xlsx (bỏ .csv của bản mẫu để một luồng xử lý thống nhất ở máy chủ).
+- (3.9) Điểm danh lưu cả trạng thái Có mặt (để biết đã điểm danh); trang HS chỉ hiện vắng/muộn. Tiết 0 = cả ngày chỉ GVCN. Không cho điểm danh ngày tương lai. Học sinh vắng mới → tự gửi nhắc nhở.
 
 ## Lỗi/việc còn tồn
 
@@ -101,4 +102,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-3.9 — API `apps/api/src/modules/attendance`: GET /attendance/class?classId&date&period (danh sách HS + trạng thái đã ghi), PUT /attendance/class (lưu theo ngày + tiết, chỉ lớp GV dạy, tiết 0 = cả ngày khi GVCN); Web `features/attendance/pages/TeacherAttendancePage.tsx` (chọn lớp, ngày DatePicker, tiết; 4 thẻ đếm; nút trạng thái từng HS; ghi chú; Tất cả có mặt; Lưu); route `/gv/diem-danh`.
+3.10 — API lớp chủ nhiệm trong `apps/api/src/modules/homeroom`: GET /homeroom (lớp CN, HS + TB tạm tính + vắng P/K + rèn luyện HK hiện tại, đơn xin nghỉ), POST /leave-requests/:id/review {approve, note} (GVCN duyệt; duyệt → ghi chuyên cần vắng có phép), PUT /homeroom/conduct {studentId, conduct}; Web `features/homeroom/pages/HomeroomPage.tsx`; route `/gv/lop-chu-nhiem`.

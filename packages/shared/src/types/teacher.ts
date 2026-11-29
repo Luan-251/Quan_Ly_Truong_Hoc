@@ -136,3 +136,22 @@ export interface GradeImportPreview {
   /** Đã ghi vào CSDL (khi gọi xác nhận) */
   applied: boolean;
 }
+
+/** GET /attendance/class — điểm danh một lớp theo ngày + tiết */
+export interface ClassAttendance {
+  classId: string;
+  className: string;
+  date: DateKey;
+  periodNumber: number;
+  isHomeroom: boolean;
+  /** Lần lưu gần nhất (null = chưa điểm danh) */
+  savedAt: string | null;
+  students: {
+    studentId: string;
+    code: string;
+    fullName: string;
+    avatarColor: string;
+    status: 'PRESENT' | 'EXCUSED' | 'UNEXCUSED' | 'LATE';
+    note: string;
+  }[];
+}
