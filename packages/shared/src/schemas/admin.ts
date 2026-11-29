@@ -28,3 +28,30 @@ export const studentInputSchema = z.object({
   status: z.enum(['STUDYING', 'RESERVED', 'TRANSFERRED_IN', 'TRANSFERRED_OUT']).default('STUDYING'),
 });
 export type StudentInput = z.infer<typeof studentInputSchema>;
+
+/** Thêm / sửa giáo viên (quản trị) */
+export const teacherInputSchema = z.object({
+  fullName: z.string().trim().min(2, 'Cần nhập họ và tên').max(100),
+  gender: z.enum(['MALE', 'FEMALE']),
+  department: z.string().trim().min(2, 'Cần nhập tổ chuyên môn').max(100),
+  mainSubjectId: z.string().nullable().optional(),
+  weeklyQuota: z.coerce.number().int().min(0).max(40),
+  status: z.enum(['ACTIVE', 'MATERNITY_LEAVE', 'ON_LEAVE', 'TRANSFERRED']),
+  position: optionalText(100),
+  qualification: optionalText(200),
+  rank: optionalText(100),
+  email: optionalText(120).refine((v) => !v || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), {
+    message: 'Email không hợp lệ',
+  }),
+  phone: optionalText(20),
+  /** Lớp chủ nhiệm (null = không chủ nhiệm) */
+  homeroomClassId: z.string().nullable().optional(),
+});
+export type TeacherInput = z.infer<typeof teacherInputSchema>;
+
+/** Phân công: giáo viên dạy môn `subjectId` ở các lớp `classIds` */
+export const assignmentInputSchema = z.object({
+  subjectId: z.string().min(1, 'Chọn môn'),
+  classIds: z.array(z.string().min(1)).max(40),
+});
+export type AssignmentInput = z.infer<typeof assignmentInputSchema>;

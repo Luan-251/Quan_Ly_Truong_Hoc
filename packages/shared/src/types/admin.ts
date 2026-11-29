@@ -88,3 +88,39 @@ export interface CreatedAccount {
   username: string;
   temporaryPassword: string;
 }
+
+/** Một dòng giáo viên (quản trị) */
+export interface AdminTeacherRow {
+  id: string;
+  userId: string;
+  code: string;
+  fullName: string;
+  title: string;
+  gender: 'MALE' | 'FEMALE';
+  department: string;
+  mainSubject: { id: string; name: string } | null;
+  weeklyQuota: number;
+  /** Số tiết/tuần theo TKB học kỳ hiện tại */
+  weeklyLessons: number;
+  status: 'ACTIVE' | 'MATERNITY_LEAVE' | 'ON_LEAVE' | 'TRANSFERRED';
+  position: string | null;
+  qualification: string | null;
+  rank: string | null;
+  email: string | null;
+  phone: string | null;
+  avatarColor: string;
+  homeroomClass: { id: string; name: string } | null;
+  classes: { id: string; name: string; subjects: string[] }[];
+}
+
+export interface SubjectRow {
+  id: string;
+  code: string;
+  name: string;
+  shortName: string;
+  color: string;
+  weeklyPeriods: number;
+  isScored: boolean;
+  defaultLesson: 'FLAG_CEREMONY' | 'THEORY' | 'PRACTICE' | 'EXAM' | 'HOLIDAY';
+  sortOrder: number;
+}

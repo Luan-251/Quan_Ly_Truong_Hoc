@@ -26,6 +26,7 @@ import { FeesModule } from './modules/fees/fees.module';
 import { GradesModule } from './modules/grades/grades.module';
 import { SchoolYearsModule } from './modules/school-years/school-years.module';
 import { StudentsModule } from './modules/students/students.module';
+import { SubjectsModule } from './modules/subjects/subjects.module';
 import { SurveysModule } from './modules/surveys/surveys.module';
 import { TeachersModule } from './modules/teachers/teachers.module';
 import { TimetableModule } from './modules/timetable/timetable.module';
@@ -69,6 +70,7 @@ import { UsersModule } from './modules/users/users.module';
     TeachersModule,
     HomeroomModule,
     ClassesModule,
+    SubjectsModule,
   ],
   controllers: [AppController],
   providers: [

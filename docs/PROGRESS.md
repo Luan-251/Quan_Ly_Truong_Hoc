@@ -48,7 +48,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 - [x] 4.1 API + Web: Bảng điều khiển quản trị
 - [x] 4.2 API + Web: Hồ sơ học sinh (lọc lớp theo khối, thêm/sửa/xóa)
-- [ ] 4.3 API + Web: Giáo viên (danh sách, sửa, phân công)
+- [x] 4.3 API + Web: Giáo viên (danh sách, sửa, phân công)
 - [ ] 4.4 API + Web: Lớp & môn (khối → thẻ lớp → chi tiết lớp sửa được; môn học)
 - [ ] 4.5 API + Web: Thời khóa biểu & buổi học (sửa từng tiết, đổi tiết, dạy bù, dời, hủy)
 - [ ] 4.6 API + Web: Năm học & khóa học (học kỳ, giờ tiết, ngày nghỉ & sự kiện, khóa học)
@@ -100,13 +100,15 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (3.12) Gửi nhắc nhở gửi ngay (bỏ tùy chọn hẹn giờ và gửi kèm email của bản mẫu vì chưa có máy chủ email / bộ lập lịch). Mỗi lớp nhận một bản riêng để đếm đã xem.
 - (4.1) Nhật ký hiển thị nhãn dễ đọc suy từ mã hành động (describe.ts); duyệt yêu cầu cập nhật hồ sơ chỉ đổi trạng thái + báo người gửi, quản trị tự sửa hồ sơ ở trang Hồ sơ.
 - (4.2) Học sinh mới: mã tự cấp theo khóa (HS + năm vào lớp 10 + số thứ tự), mật khẩu tạm ngẫu nhiên hiện 1 lần (không dùng mật khẩu mẫu). Chỉ xóa được hồ sơ chưa có điểm/chuyên cần/học phí; còn lại dùng trạng thái Chuyển đi.
+- (4.3) Phân công theo môn: tick lớp = GV này thay GV cũ của môn ở lớp đó (cập nhật TKB + bảng điểm nháp năm nay); bỏ tick = môn ở lớp đó chưa có GV. Dữ liệu mẫu có vài GV sinh tự động dạy 40 tiết (vượt định mức) — do seed, không phải lỗi.
 
 ## Lỗi/việc còn tồn
 
 - (GĐ2) Gói JS web > 500 kB → chia nhỏ theo trang (React.lazy) ở GĐ5.
 - (3.10) Chưa có Ban cán sự lớp / Ghi chú GVCN (cần thêm bảng nếu muốn).
 - (GĐ3) Điện thoại: thẻ số liệu 1 cột hơi dài, trang điểm danh dài → tối ưu ở GĐ5.
+- (4.3) Seed: một số GV sinh tự động bị phân 6 lớp × môn 4 tiết = vượt định mức; có thể cân bằng lại dữ liệu mẫu.
 
 ## Bước tiếp theo
 
-4.3 — API quản trị giáo viên trong `apps/api/src/modules/teachers`: GET /teachers (danh sách + tổ, môn, lớp dạy, tiết/tuần từ TKB, chủ nhiệm, trạng thái), PATCH /teachers/:id (tổ, môn chính, định mức, trạng thái, chức vụ...), PUT /teachers/:id/assignments {classIds, subjectId} (phân công môn chính cho các lớp; chuyển GV đang dạy lớp đó sang GV này), PUT /classes/:id/homeroom; Web `features/admin/pages/AdminTeachersPage.tsx`; route `/qt/giao-vien`.
+4.4 — API `classes`: GET /classes/:id (chi tiết: GVCN, phòng, tổ hợp, sĩ số, phân công các môn, TB tạm tính), PATCH /classes/:id (phòng, tổ hợp, GVCN); `subjects`: PATCH /subjects/:id (tên ngắn, màu, tiết/tuần, tính điểm, loại tiết mặc định); Web `features/admin/pages/AdminClassesPage.tsx` (khối 10/11/12 → thẻ lớp → modal chi tiết sửa được; tab Môn học); route `/qt/lop-mon`.
