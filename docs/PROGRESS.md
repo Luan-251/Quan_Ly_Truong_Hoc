@@ -1,0 +1,90 @@
+# Tiến độ chạy tự động GĐ2 → GĐ6
+
+Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMPT.md). Giao diện chuẩn: [prototype](prototype/index.html).
+
+## Giai đoạn hiện tại
+
+**GĐ2 — Toàn bộ trang Học sinh**
+
+## Checklist
+
+### GĐ2 — Học sinh
+
+- [ ] 2.1 Dữ liệu điểm các học kỳ trước (năm 2025–2026: HK1, HK2 có đủ TX/GK/CK, lớp 10A3) + đánh giá rèn luyện/nhận xét GVCN cho biểu đồ trang chủ
+- [ ] 2.2 API nền cho học sinh: helper lấy học sinh hiện tại, `GET /students/me` (hồ sơ), `GET /school-years/current` (năm học, học kỳ, giờ tiết)
+- [ ] 2.3 Shared: xếp loại học tập Thông tư 22, tính tuần học, tiện ích ngày (đầu tuần, thứ) + test
+- [ ] 2.4 API thời khóa biểu: `GET /timetable/me?from=` (tuần, đã áp đổi tiết/thi/nghỉ lễ), `GET /timetable/me/month?year=&month=`
+- [ ] 2.5 Web UI dùng chung: Table, DatePicker (gõ + chọn), InfoBox, StatCard, BarChart, Donut, Chip trạng thái
+- [ ] 2.6 Web: Thời khóa biểu tuần (bảng Ca học × Ngày, gộp tiết liền nhau, nền ca rô) + chi tiết tiết
+- [ ] 2.7 Web: Lịch tháng (tô màu ngày học/thi/nghỉ/CN, bấm ngày xem chi tiết) + nút Tuần/Tháng
+- [ ] 2.8 API + Web: Kết quả học tập (chọn học kỳ, TX/GK/CK/TB, xếp loại TT22, cả năm)
+- [ ] 2.9 API + Web: Trang chủ học sinh (thông tin, nhắc nhở chưa xem, số tiết + buổi thi trong tuần, lối tắt, biểu đồ theo học kỳ, tiến độ năm học, môn đang học)
+- [ ] 2.10 API + Web: Lịch thi (sắp tới / đã thi, đếm ngày)
+- [ ] 2.11 API + Web: Chuyên cần (lịch tháng, thống kê, gửi đơn xin nghỉ)
+- [ ] 2.12 API + Web: Hồ sơ cá nhân (tabs, đổi mật khẩu, yêu cầu cập nhật)
+- [ ] 2.13 API + Web: Học phí & khoản thu (tổng, bảng, mã QR chuyển khoản mẫu)
+- [ ] 2.14 API + Web: Sổ liên lạc (hội thoại, gửi tin, tin nhắn mới)
+- [ ] 2.15 API + Web: Nhắc nhở (lọc, đánh dấu đã xem, số chưa xem trên sidebar/topbar)
+- [ ] 2.16 API + Web: Khảo sát (danh sách, làm khảo sát) + Tin tức (lọc chuyên mục, chi tiết)
+- [ ] 2.17 Kiểm tra cuối GĐ2 (lint/format/typecheck/test/build, trình duyệt 3 vai trò + điện thoại), báo cáo `docs/reports/GD2.md`
+
+### GĐ3 — Giáo viên
+
+- [ ] 3.1 API: helper giáo viên hiện tại + kiểm tra "chỉ thấy lớp mình dạy"; `GET /teachers/me`
+- [ ] 3.2 API + Web: Trang chủ giáo viên (theo các lớp đang dạy)
+- [ ] 3.3 API + Web: Lịch dạy Tuần / Tháng
+- [ ] 3.4 API: Bảng điểm (danh sách bảng điểm của GV, xem, lưu nháp, nộp & khóa) + test
+- [ ] 3.5 Web: Nhập điểm (chọn lớp/học kỳ, kiểm tra từng ô, lưu nháp, nộp & khóa)
+- [ ] 3.6 API: Xuất Excel bảng điểm (exceljs: tiêu đề, cố định dòng tiêu đề, ô 0–10, cột TB) + file mẫu
+- [ ] 3.7 API: Nhập Excel — đọc file, tìm dòng "Mã HS", kiểm tra trước khi nhập, xác nhận ghi + test
+- [ ] 3.8 Web: Hộp hướng dẫn nhập Excel, màn hình "Kiểm tra trước khi nhập"; docs/excel-format.md
+- [ ] 3.9 API + Web: Điểm danh theo ngày và tiết
+- [ ] 3.10 API + Web: Lớp chủ nhiệm (danh sách HS, duyệt đơn xin nghỉ)
+- [ ] 3.11 API + Web: Lịch coi thi
+- [ ] 3.12 API + Web: Gửi nhắc nhở; Sổ liên lạc / Khảo sát / Tin tức / Hồ sơ cho giáo viên
+- [ ] 3.13 Kiểm tra cuối GĐ3, báo cáo `docs/reports/GD3.md`
+
+### GĐ4 — Quản trị
+
+- [ ] 4.1 API + Web: Bảng điều khiển quản trị
+- [ ] 4.2 API + Web: Hồ sơ học sinh (lọc lớp theo khối, thêm/sửa/xóa)
+- [ ] 4.3 API + Web: Giáo viên (danh sách, sửa, phân công)
+- [ ] 4.4 API + Web: Lớp & môn (khối → thẻ lớp → chi tiết lớp sửa được; môn học)
+- [ ] 4.5 API + Web: Thời khóa biểu & buổi học (sửa từng tiết, đổi tiết, dạy bù, dời, hủy)
+- [ ] 4.6 API + Web: Năm học & khóa học (học kỳ, giờ tiết, ngày nghỉ & sự kiện, khóa học)
+- [ ] 4.7 API: Điều chỉnh lịch theo ngày (kiểm tra, xem trước, áp dụng, xóa = khôi phục, gửi thông báo) + test
+- [ ] 4.8 Web: Điều chỉnh lịch theo ngày (các bước, cảnh báo, xem trước trước → sau)
+- [ ] 4.9 API + Web: Lịch thi (thêm/sửa/xóa, phân công coi thi)
+- [ ] 4.10 API + Web: Thông báo & nhắc nhở (tin tức, nhắc nhở toàn trường)
+- [ ] 4.11 API + Web: Tài khoản & phân quyền (khóa/mở, đặt lại mật khẩu)
+- [ ] 4.12 API + Web: Nhật ký hoạt động + Cấu hình
+- [ ] 4.13 Kiểm tra cuối GĐ4, báo cáo `docs/reports/GD4.md`
+
+### GĐ5 — Hoàn thiện
+
+- [ ] 5.1 Rà soát responsive (điện thoại / máy tính bảng / máy tính) tất cả trang
+- [ ] 5.2 Kiểm tra trợ năng (nhãn, focus, tương phản, bàn phím) và sửa
+- [ ] 5.3 Playwright: cài đặt + e2e đăng nhập/đổi mật khẩu, học sinh xem TKB/điểm
+- [ ] 5.4 Playwright: e2e giáo viên nhập điểm, quản trị điều chỉnh lịch; chạy trong CI
+- [ ] 5.5 Tài liệu: README, docs/api.md, architecture.md, database.md cập nhật
+- [ ] 5.6 Kiểm tra cuối GĐ5, báo cáo `docs/reports/GD5.md`
+
+### GĐ6 — App di động (Capacitor)
+
+- [ ] 6.1 apps/mobile: capacitor.config.ts, scripts sao chép build web, cấu hình API URL
+- [ ] 6.2 Thêm nền tảng Android/iOS, kiểm tra không dùng API chỉ có trên máy tính (tải file, lưu file)
+- [ ] 6.3 Hướng dẫn build Android/iOS (docs/mobile.md), thử build nếu máy có SDK
+- [ ] 6.4 Kiểm tra cuối GĐ6, báo cáo `docs/reports/GD6.md`, `docs/reports/TONG_KET.md`
+
+## Quyết định đã tự chọn
+
+- (0) Đường dẫn trang giữ theo menu GĐ1 (`/hs/thoi-khoa-bieu`, ...); dữ liệu "hôm nay" khi seed là 29/11/2026–30/11/2026 giống bản mẫu, nhưng trang dùng ngày thật của máy.
+
+## Lỗi/việc còn tồn
+
+- (chưa có)
+
+## Bước tiếp theo
+
+2.1 — `apps/api/prisma/seed.ts`: tạo năm học 2025–2026 (không phải năm hiện tại) với HK1/HK2, lớp 10A3 (2025–2026),
+bảng điểm đủ TX/GK/CK cho các học sinh 11A3 hiện tại; thêm model `StudentEvaluation` (xếp loại rèn luyện, nhận xét GVCN theo học kỳ) vào `schema.prisma` + migration.
