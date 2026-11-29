@@ -34,7 +34,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 3.2 API + Web: Trang chủ giáo viên (theo các lớp đang dạy)
 - [x] 3.3 API + Web: Lịch dạy Tuần / Tháng
 - [x] 3.4 API: Bảng điểm (danh sách bảng điểm của GV, xem, lưu nháp, nộp & khóa) + test
-- [ ] 3.5 Web: Nhập điểm (chọn lớp/học kỳ, kiểm tra từng ô, lưu nháp, nộp & khóa)
+- [x] 3.5 Web: Nhập điểm (chọn lớp/học kỳ, kiểm tra từng ô, lưu nháp, nộp & khóa)
 - [ ] 3.6 API: Xuất Excel bảng điểm (exceljs: tiêu đề, cố định dòng tiêu đề, ô 0–10, cột TB) + file mẫu
 - [ ] 3.7 API: Nhập Excel — đọc file, tìm dòng "Mã HS", kiểm tra trước khi nhập, xác nhận ghi + test
 - [ ] 3.8 Web: Hộp hướng dẫn nhập Excel, màn hình "Kiểm tra trước khi nhập"; docs/excel-format.md
@@ -90,6 +90,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (2.14) Quyền nhắn tin kiểm tra ở backend: HS ↔ GV dạy/chủ nhiệm lớp + quản trị; GV ↔ HS lớp mình dạy, GV cùng tổ, quản trị; luôn được trả lời người đã nhắn cho mình. Màu nền nhạt dùng color-mix vì màu Tailwind lấy từ biến CSS không hỗ trợ /opacity.
 - (3.1) Sổ liên lạc / Khảo sát / Tin tức của giáo viên dùng chung trang với học sinh (truyền role).
 - (3.2) Làm trước phần lõi API bảng điểm (`grade-sheets`: teaching, view, PUT lưu nháp, submit, unlock) vì trang chủ GV cần ĐTB từng lớp. Nộp = khóa luôn (LOCKED), quản trị mở khóa.
+- (3.5) Ô điểm giữ chuỗi người dùng gõ ("8,5") và chỉ đổi sang số khi lưu; phím Enter xuống ô cùng cột; cảnh báo khi rời trang chưa lưu.
 
 ## Lỗi/việc còn tồn
 
@@ -97,4 +98,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-3.5 — Web `features/grades/pages/GradeEntryPage.tsx`: chọn lớp (từ /grade-sheets/teaching) + học kỳ, 4 thẻ số liệu, bảng nhập điểm (ô 0–10, dấu phẩy, viền đỏ khi sai, TB tính ngay bằng calcSubjectAverage), Lưu nháp (PUT), Nộp & khóa (modal xác nhận); route `/gv/nhap-diem`; test vitest cho ô điểm.
+3.6 — Cài exceljs (bản 4.x ổn định) cho apps/api; `apps/api/src/modules/grades/grade-excel.service.ts`: xuất bảng điểm .xlsx (tiêu đề trường/lớp/môn/HK, dòng tiêu đề cột cố định khi cuộn, data validation 0–10 cho ô điểm, cột TB môn là công thức), file mẫu (điền sẵn Mã HS + họ tên); endpoint GET /grade-sheets/export?…&template=1 trả file.
