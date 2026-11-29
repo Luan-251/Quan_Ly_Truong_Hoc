@@ -147,3 +147,30 @@ export const courseInputSchema = z
     message: 'Ngày kết thúc phải sau ngày bắt đầu',
   });
 export type CourseInput = z.infer<typeof courseInputSchema>;
+
+/** Điều chỉnh lịch theo ngày (quản trị) — PROMPT mục 7 */
+export const adjustmentInputSchema = z
+  .object({
+    date: dateKeyStr,
+    scope: z.enum(['SCHOOL', 'GRADE', 'CLASS']),
+    scopeGrade: z.number().int().min(10).max(12).optional(),
+    scopeClassId: z.string().optional(),
+    fromPeriod: z.number().int().min(1).max(9),
+    toPeriod: z.number().int().min(1).max(9),
+    type: z.enum(['DAY_OFF', 'SHORTEN', 'MAKEUP', 'ACTIVITY', 'RESCHEDULE']),
+    /** Rút ngắn: số phút mỗi tiết */
+    shortenMinutes: z.number().int().min(15).max(44).optional(),
+    /** Dạy bù theo TKB của thứ nào (1 = Thứ 2 ... 6 = Thứ 7) */
+    sourceDayOfWeek: z.number().int().min(1).max(6).optional(),
+    activityName: z.string().trim().max(150).optional(),
+    /** Dời giờ: số phút (âm = sớm hơn) */
+    shiftMinutes: z.number().int().min(-180).max(180).optional(),
+    reason: z.string().trim().max(300).default(''),
+    responsible: z.string().trim().max(100).default(''),
+    notify: z.boolean().default(true),
+  })
+  .refine((v) => v.fromPeriod <= v.toPeriod, {
+    path: ['toPeriod'],
+    message: '“Đến tiết” phải sau hoặc bằng “Từ tiết”',
+  });
+export type AdjustmentInput = z.infer<typeof adjustmentInputSchema>;

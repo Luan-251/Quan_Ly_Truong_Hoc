@@ -52,7 +52,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 4.4 API + Web: Lớp & môn (khối → thẻ lớp → chi tiết lớp sửa được; môn học)
 - [x] 4.5 API + Web: Thời khóa biểu & buổi học (sửa từng tiết, đổi tiết, dạy bù, dời, hủy)
 - [x] 4.6 API + Web: Năm học & khóa học (học kỳ, giờ tiết, ngày nghỉ & sự kiện, khóa học)
-- [ ] 4.7 API: Điều chỉnh lịch theo ngày (kiểm tra, xem trước, áp dụng, xóa = khôi phục, gửi thông báo) + test
+- [x] 4.7 API: Điều chỉnh lịch theo ngày (kiểm tra, xem trước, áp dụng, xóa = khôi phục, gửi thông báo) + test
 - [ ] 4.8 Web: Điều chỉnh lịch theo ngày (các bước, cảnh báo, xem trước trước → sau)
 - [ ] 4.9 API + Web: Lịch thi (thêm/sửa/xóa, phân công coi thi)
 - [ ] 4.10 API + Web: Thông báo & nhắc nhở (tin tức, nhắc nhở toàn trường)
@@ -103,6 +103,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (4.3) Phân công theo môn: tick lớp = GV này thay GV cũ của môn ở lớp đó (cập nhật TKB + bảng điểm nháp năm nay); bỏ tick = môn ở lớp đó chưa có GV. Dữ liệu mẫu có vài GV sinh tự động dạy 40 tiết (vượt định mức) — do seed, không phải lỗi.
 - (4.5) Quản trị sửa TKB theo NGÀY (LessonOverride, áp dụng 1 tuần hoặc đến hết học kỳ) thay vì sửa TKB chuẩn theo tuần — an toàn hơn (khôi phục được). Dời buổi: kiểm tra ô đích phải trống. Có tùy chọn gửi nhắc nhở cho lớp + GV.
 - (4.6) Ngày nghỉ & sự kiện kiểm tra nằm trong năm học; phạm vi chọn Toàn trường / Khối. Sửa giờ tiết kiểm tra không chồng nhau, cho chọn thời lượng tiết (30–60 phút).
+- (4.7) Điều chỉnh lịch lưu trong ScheduleAdjustment + các LessonOverride gắn adjustmentId; thay đổi thủ công bị ghi đè được lưu ở cột previous (migration override_previous) để khi xóa điều chỉnh khôi phục đúng như cũ. Dời giờ dùng trạng thái "Rút ngắn" (SHORTENED, đổi giờ tiết) vì danh sách trạng thái theo PROMPT không có "dời giờ"; ghi chú nêu rõ.
 
 ## Lỗi/việc còn tồn
 
@@ -113,4 +114,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-4.7 — API `apps/api/src/modules/adjustments`: hàm thuần `plan-adjustment.ts` (từ ngày + phạm vi + tiết + loại → kiểm tra lỗi/cảnh báo, danh sách lớp/tiết bị ảnh hưởng, bảng giờ trước→sau, các LessonOverride sẽ tạo) + test; POST /adjustments/preview, POST /adjustments (áp dụng trong transaction + nhắc nhở), GET /adjustments, DELETE /adjustments/:id (xóa override do điều chỉnh sinh ra = khôi phục).
+4.8 — Web `features/admin/components/AdjustmentsPanel.tsx`: form theo thứ tự (ngày DatePicker → phạm vi toàn trường/khối/lớp → buổi/khoảng tiết → loại điều chỉnh + tham số → lý do, người phụ trách), gọi /adjustments/preview khi đổi (debounce), hiện lỗi/cảnh báo, 3 số liệu, danh sách lớp, bảng trước→sau, nút Áp dụng; danh sách điều chỉnh đã có + Xóa (khôi phục); gắn vào tab "Điều chỉnh lịch theo ngày" của AdminSchoolYearPage (prop adjustments).

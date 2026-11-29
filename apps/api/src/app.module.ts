@@ -13,6 +13,7 @@ import { SchoolModule } from './common/school/school.module';
 import { validateEnv, type Env } from './config/env';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { AdjustmentsModule } from './modules/adjustments/adjustments.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { ClassesModule } from './modules/classes/classes.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
@@ -71,6 +72,7 @@ import { UsersModule } from './modules/users/users.module';
     HomeroomModule,
     ClassesModule,
     SubjectsModule,
+    AdjustmentsModule,
   ],
   controllers: [AppController],
   providers: [

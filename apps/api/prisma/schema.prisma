@@ -428,6 +428,8 @@ model LessonOverride {
   endTime         String?
   note            String?
   adjustmentId    String?
+  /// Thay đổi thủ công bị điều chỉnh lịch ghi đè (để khôi phục khi xóa điều chỉnh)
+  previous        Json?
   createdById     String?
   createdAt       DateTime     @default(now())
 

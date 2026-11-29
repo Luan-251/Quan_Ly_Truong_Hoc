@@ -145,3 +145,36 @@ export interface CourseItem {
   endDate: DateKey;
   studentCount: number;
 }
+
+/** Kết quả xem trước / áp dụng điều chỉnh lịch */
+export interface AdjustmentPreview {
+  errors: string[];
+  warnings: string[];
+  title: string;
+  classNames: string[];
+  classCount: number;
+  lessonCount: number;
+  studentCount: number;
+  sampleClass: string | null;
+  /** Bảng trước → sau của lớp mẫu */
+  rows: {
+    periodNumber: number;
+    beforeTime: string;
+    before: string | null;
+    afterTime: string;
+    after: string | null;
+    status: 'CANCELLED' | 'MAKEUP' | 'SHORTENED' | 'ACTIVITY' | 'MOVED' | null;
+  }[];
+}
+
+export interface AdjustmentItem {
+  id: string;
+  date: DateKey;
+  title: string;
+  scopeLabel: string;
+  periodLabel: string;
+  reason: string;
+  responsible: string;
+  lessonCount: number;
+  createdAt: string;
+}
