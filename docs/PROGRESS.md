@@ -41,7 +41,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 3.9 API + Web: Điểm danh theo ngày và tiết
 - [x] 3.10 API + Web: Lớp chủ nhiệm (danh sách HS, duyệt đơn xin nghỉ)
 - [x] 3.11 API + Web: Lịch coi thi
-- [ ] 3.12 API + Web: Gửi nhắc nhở; Sổ liên lạc / Khảo sát / Tin tức / Hồ sơ cho giáo viên
+- [x] 3.12 API + Web: Gửi nhắc nhở; Sổ liên lạc / Khảo sát / Tin tức / Hồ sơ cho giáo viên
 - [ ] 3.13 Kiểm tra cuối GĐ3, báo cáo `docs/reports/GD3.md`
 
 ### GĐ4 — Quản trị
@@ -97,6 +97,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (3.9) Điểm danh lưu cả trạng thái Có mặt (để biết đã điểm danh); trang HS chỉ hiện vắng/muộn. Tiết 0 = cả ngày chỉ GVCN. Không cho điểm danh ngày tương lai. Học sinh vắng mới → tự gửi nhắc nhở.
 - (3.10) Bỏ khung "Ban cán sự lớp" và "Ghi chú GVCN" của bản mẫu vì CSDL chưa có bảng tương ứng (ghi vào việc còn tồn để cân nhắc). Duyệt đơn → tự ghi vắng có phép cả ngày cho các ngày trong đơn + nhắc nhở cho học sinh. Xuất danh sách lớp dạng CSV ở frontend.
 - (3.11) Nhiệm vụ coi thi hiển thị "Giám thị" (bảng ExamProctor chưa có cột nhiệm vụ); đổi lịch coi thi qua Sổ liên lạc thay vì form đề nghị riêng.
+- (3.12) Gửi nhắc nhở gửi ngay (bỏ tùy chọn hẹn giờ và gửi kèm email của bản mẫu vì chưa có máy chủ email / bộ lập lịch). Mỗi lớp nhận một bản riêng để đếm đã xem.
 
 ## Lỗi/việc còn tồn
 
@@ -105,4 +106,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-3.12 — API trong `apps/api/src/modules/reminders`: POST /reminders (GV gửi cho lớp mình dạy / cả các lớp; QT gửi toàn trường/khối/lớp), GET /reminders/sent (đã gửi + đã xem x/y); Web `features/reminders/pages/SendReminderPage.tsx` (soạn: gửi đến, loại, tiêu đề, nội dung, hạn; danh sách đã gửi); route `/gv/gui-nhac-nho`.
+3.13 — Kiểm tra cuối GĐ3: lint/format/typecheck/test/build; chụp các trang /gv/* máy tính + điện thoại; viết `docs/reports/GD3.md`; README thêm "Thử nhanh GĐ3"; tắt dev server.

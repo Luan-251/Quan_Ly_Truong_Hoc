@@ -68,3 +68,21 @@ export const setConductSchema = z.object({
   conduct: z.enum(['GOOD', 'FAIR', 'PASS', 'FAIL']),
 });
 export type SetConductInput = z.infer<typeof setConductSchema>;
+
+/** Gửi nhắc nhở: GV → một lớp mình dạy / tất cả lớp mình dạy; QT → toàn trường / khối / lớp */
+export const sendReminderSchema = z
+  .object({
+    target: z.enum(['CLASS', 'MY_CLASSES', 'GRADE', 'SCHOOL']),
+    classId: z.string().optional(),
+    grade: z.number().int().min(10).max(12).optional(),
+    type: z.enum(['EXAM', 'HOMEWORK', 'NOTICE']),
+    title: z.string().trim().min(3, 'Cần nhập tiêu đề').max(150),
+    body: z.string().trim().max(2000).default(''),
+    dueDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+  })
+  .refine((v) => v.target !== 'CLASS' || !!v.classId, { path: ['classId'], message: 'Chọn lớp' })
+  .refine((v) => v.target !== 'GRADE' || !!v.grade, { path: ['grade'], message: 'Chọn khối' });
+export type SendReminderInput = z.infer<typeof sendReminderSchema>;

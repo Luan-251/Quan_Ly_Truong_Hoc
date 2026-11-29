@@ -1,6 +1,8 @@
-import { Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, SkipAudit } from '../../common/decorators';
+import { sendReminderSchema, type SendReminderInput } from '@school/shared';
+import { CurrentUser, Roles, SkipAudit } from '../../common/decorators';
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import type { RequestUser } from '../../common/types';
 import { RemindersService } from './reminders.service';
 
@@ -36,5 +38,22 @@ export class RemindersController {
   @ApiOperation({ summary: 'Đánh dấu một nhắc nhở đã xem' })
   read(@CurrentUser() user: RequestUser, @Param('id') id: string) {
     return this.reminders.markRead(user.id, id);
+  }
+
+  @Post()
+  @Roles('TEACHER', 'ADMIN')
+  @ApiOperation({ summary: 'Gửi nhắc nhở (GV: lớp mình dạy; QT: toàn trường / khối / lớp)' })
+  send(
+    @CurrentUser() user: RequestUser,
+    @Body(new ZodValidationPipe(sendReminderSchema)) body: SendReminderInput,
+  ) {
+    return this.reminders.send(user, body);
+  }
+
+  @Get('sent')
+  @Roles('TEACHER', 'ADMIN')
+  @ApiOperation({ summary: 'Nhắc nhở tôi đã gửi' })
+  sent(@CurrentUser() user: RequestUser) {
+    return this.reminders.sent(user.id);
   }
 }

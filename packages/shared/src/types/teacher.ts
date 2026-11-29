@@ -197,3 +197,15 @@ export interface ProctorItem {
   room: string | null;
   done: boolean;
 }
+
+/** GET /reminders/sent */
+export interface SentReminder {
+  id: string;
+  title: string;
+  body: string;
+  type: 'EXAM' | 'HOMEWORK' | 'NOTICE';
+  target: string;
+  createdAt: string;
+  recipients: number;
+  read: number;
+}

@@ -18,6 +18,7 @@ import { MessagesPage } from '@/features/messages/pages/MessagesPage';
 import { NewsPage } from '@/features/news/pages/NewsPage';
 import { TeacherProfilePage } from '@/features/profile/pages/TeacherProfilePage';
 import { StudentProfilePage } from '@/features/profile/pages/StudentProfilePage';
+import { SendReminderPage } from '@/features/reminders/pages/SendReminderPage';
 import { StudentRemindersPage } from '@/features/reminders/pages/StudentRemindersPage';
 import { ExcelActions } from '@/features/grades/components/ExcelActions';
 import { GradeEntryPage } from '@/features/grades/pages/GradeEntryPage';
@@ -54,6 +55,7 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
     'diem-danh': <TeacherAttendancePage />,
     'lop-chu-nhiem': <HomeroomPage />,
     'lich-coi-thi': <ProctoringPage />,
+    'gui-nhac-nho': <SendReminderPage />,
     'nhap-diem': <GradeEntryPage excelActions={(ctx) => <ExcelActions {...ctx} />} />,
     'ho-so': <TeacherProfilePage />,
     'so-lien-lac': <MessagesPage role="TEACHER" />,

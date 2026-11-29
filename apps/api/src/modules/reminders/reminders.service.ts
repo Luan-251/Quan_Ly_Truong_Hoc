@@ -1,7 +1,18 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import type { ReminderItem } from '@school/shared';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  formatDateKey,
+  type ReminderItem,
+  type SendReminderInput,
+  type SentReminder,
+} from '@school/shared';
 import { PrismaService } from '../../common/prisma/prisma.service';
-import { teacherTitle } from '../../common/school/school-context.service';
+import { SchoolContextService, teacherTitle } from '../../common/school/school-context.service';
+import type { RequestUser } from '../../common/types';
 
 /** Tên người gửi hiển thị: "Cô Trần Thu Hà" / "Ban giám hiệu" */
 export function senderName(u: {
@@ -22,7 +33,10 @@ const senderSelect = {
 
 @Injectable()
 export class RemindersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ctx: SchoolContextService,
+  ) {}
 
   /** Nhắc nhở gửi đến người dùng (mới nhất trước) */
   async mine(userId: string): Promise<ReminderItem[]> {
@@ -65,5 +79,89 @@ export class RemindersService {
       data: { readAt: new Date() },
     });
     return { count: r.count };
+  }
+
+  /**
+   * Gửi nhắc nhở. Mỗi lớp nhận một bản nhắc nhở riêng (để biết lớp nào đã xem bao nhiêu).
+   * - Giáo viên: chỉ gửi cho lớp mình dạy / chủ nhiệm (CLASS hoặc MY_CLASSES)
+   * - Quản trị: gửi toàn trường (SCHOOL), theo khối (GRADE) hoặc một lớp (CLASS)
+   */
+  async send(user: RequestUser, input: SendReminderInput): Promise<{ count: number }> {
+    const year = await this.ctx.currentYear();
+    let classIds: string[] = [];
+    if (user.role === 'TEACHER') {
+      const t = await this.ctx.requireTeacher(user.id);
+      const mine = await this.ctx.teacherClassIds(t.id, year.id);
+      if (input.target === 'MY_CLASSES') classIds = mine;
+      else if (input.target === 'CLASS' && input.classId && mine.includes(input.classId)) {
+        classIds = [input.classId];
+      } else throw new ForbiddenException('Giáo viên chỉ gửi nhắc nhở cho lớp mình dạy');
+    } else if (user.role === 'ADMIN') {
+      const where =
+        input.target === 'CLASS'
+          ? { id: input.classId }
+          : input.target === 'GRADE'
+            ? { grade: input.grade }
+            : {};
+      classIds = (
+        await this.prisma.class.findMany({
+          where: { ...where, schoolYearId: year.id },
+          select: { id: true },
+        })
+      ).map((c) => c.id);
+    } else {
+      throw new ForbiddenException('Không có quyền gửi nhắc nhở');
+    }
+    if (!classIds.length) throw new BadRequestException('Không có lớp nào để gửi');
+    const body =
+      (input.body || input.title) + (input.dueDate ? ` Hạn: ${formatDateKey(input.dueDate)}.` : '');
+    const students = await this.prisma.student.findMany({
+      where: { classId: { in: classIds } },
+      select: { userId: true, classId: true },
+    });
+    await this.prisma.$transaction(
+      classIds.map((classId) =>
+        this.prisma.reminder.create({
+          data: {
+            title: input.title,
+            body,
+            type: input.type,
+            senderId: user.id,
+            classId,
+            recipients: {
+              createMany: {
+                data: students
+                  .filter((s) => s.classId === classId)
+                  .map((s) => ({ userId: s.userId })),
+              },
+            },
+          },
+        }),
+      ),
+    );
+    return { count: classIds.length };
+  }
+
+  /** Nhắc nhở tôi đã gửi (mới nhất trước) kèm số người đã xem */
+  async sent(userId: string): Promise<SentReminder[]> {
+    const rows = await this.prisma.reminder.findMany({
+      where: { senderId: userId },
+      include: {
+        class: { select: { name: true } },
+        recipients: { select: { readAt: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      title: r.title,
+      body: r.body,
+      type: r.type,
+      target: r.class ? `Lớp ${r.class.name}` : `${r.recipients.length} người nhận`,
+      createdAt: r.createdAt.toISOString(),
+      recipients: r.recipients.length,
+      read: r.recipients.filter((x) => x.readAt).length,
+    }));
   }
 }
