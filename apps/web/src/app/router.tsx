@@ -8,6 +8,8 @@ import { useCurrentUser } from '@/features/auth/store';
 import { HomePage } from '@/features/dashboard/pages/HomePage';
 import { ComingSoonPage } from '@/features/dashboard/pages/ComingSoonPage';
 import { NotFoundPage } from '@/features/dashboard/pages/NotFoundPage';
+import { StudentAttendancePage } from '@/features/attendance/pages/StudentAttendancePage';
+import { StudentExamsPage } from '@/features/exams/pages/StudentExamsPage';
 import { StudentResultsPage } from '@/features/grades/pages/StudentResultsPage';
 import { StudentTimetablePage } from '@/features/timetable/pages/StudentTimetablePage';
 import { GuestOnly, RequireAuth, RequireRole } from './guards';
@@ -25,6 +27,8 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
   STUDENT: {
     'thoi-khoa-bieu': <StudentTimetablePage />,
     'ket-qua': <StudentResultsPage />,
+    'lich-thi': <StudentExamsPage />,
+    'chuyen-can': <StudentAttendancePage />,
   },
   TEACHER: {},
   ADMIN: {},

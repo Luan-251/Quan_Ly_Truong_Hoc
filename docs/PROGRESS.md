@@ -19,8 +19,8 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 2.7 Web: Lịch tháng (tô màu ngày học/thi/nghỉ/CN, bấm ngày xem chi tiết) + nút Tuần/Tháng
 - [x] 2.8 API + Web: Kết quả học tập (chọn học kỳ, TX/GK/CK/TB, xếp loại TT22, cả năm)
 - [x] 2.9 API + Web: Trang chủ học sinh (thông tin, nhắc nhở chưa xem, số tiết + buổi thi trong tuần, lối tắt, biểu đồ theo học kỳ, tiến độ năm học, môn đang học)
-- [ ] 2.10 API + Web: Lịch thi (sắp tới / đã thi, đếm ngày)
-- [ ] 2.11 API + Web: Chuyên cần (lịch tháng, thống kê, gửi đơn xin nghỉ)
+- [x] 2.10 API + Web: Lịch thi (sắp tới / đã thi, đếm ngày)
+- [x] 2.11 API + Web: Chuyên cần (lịch tháng, thống kê, gửi đơn xin nghỉ)
 - [ ] 2.12 API + Web: Hồ sơ cá nhân (tabs, đổi mật khẩu, yêu cầu cập nhật)
 - [ ] 2.13 API + Web: Học phí & khoản thu (tổng, bảng, mã QR chuyển khoản mẫu)
 - [ ] 2.14 API + Web: Sổ liên lạc (hội thoại, gửi tin, tin nhắn mới)
@@ -84,6 +84,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (2.5) Biểu đồ điểm, vòng tiến độ dựng bằng div/CSS thuần (không thêm thư viện biểu đồ) để nhẹ và chạy tốt trong app Capacitor. DatePicker tự viết (không dùng input type=date) để giống nhau mọi trình duyệt.
 - (2.6) Tuần/tháng đang xem lưu trên URL (?xem=thang&ngay=...) để nút Quay lại giữ đúng vị trí. Cài @playwright/test 1.65.1 (gói mới, không nâng major) để chụp ảnh kiểm tra trình duyệt và làm e2e ở GĐ5.
 - (2.8) Cột "Nhận xét của giáo viên" theo từng môn trong bản mẫu thay bằng chip Đánh giá (Tốt/Khá/Đạt) tính từ TB môn, vì CSDL không lưu nhận xét từng môn; nhận xét GVCN lấy từ StudentEvaluation.
+- (2.10) Số báo danh tính từ thứ tự trong sổ (theo tên): kiểm tra tại lớp "11A3-1", thi tập trung "110301" (khối-lớp-thứ tự) vì CSDL không lưu SBD.
 
 ## Lỗi/việc còn tồn
 
@@ -91,4 +92,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-2.10 — Web `features/exams/pages/StudentExamsPage.tsx` (GET /exams/me đã có): 3 thẻ buổi thi sắp tới (đếm ngày), tabs Sắp tới / Đã thi, bảng có SBD + điểm; route `/hs/lich-thi`.
+2.12 — API: `POST /profile-update-requests` (module students hoặc mới `profile-requests`), `GET /teachers/me` để sau; Web `features/profile/pages/ProfilePage.tsx` (thẻ trái avatar, tabs Thông tin chung / Học tập / Tài khoản với đổi mật khẩu dùng ChangePasswordForm có sẵn, modal Yêu cầu cập nhật); route `/hs/ho-so`.
