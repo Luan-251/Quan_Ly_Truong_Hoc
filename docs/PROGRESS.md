@@ -35,8 +35,8 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 3.3 API + Web: Lịch dạy Tuần / Tháng
 - [x] 3.4 API: Bảng điểm (danh sách bảng điểm của GV, xem, lưu nháp, nộp & khóa) + test
 - [x] 3.5 Web: Nhập điểm (chọn lớp/học kỳ, kiểm tra từng ô, lưu nháp, nộp & khóa)
-- [ ] 3.6 API: Xuất Excel bảng điểm (exceljs: tiêu đề, cố định dòng tiêu đề, ô 0–10, cột TB) + file mẫu
-- [ ] 3.7 API: Nhập Excel — đọc file, tìm dòng "Mã HS", kiểm tra trước khi nhập, xác nhận ghi + test
+- [x] 3.6 API: Xuất Excel bảng điểm (exceljs: tiêu đề, cố định dòng tiêu đề, ô 0–10, cột TB) + file mẫu
+- [x] 3.7 API: Nhập Excel — đọc file, tìm dòng "Mã HS", kiểm tra trước khi nhập, xác nhận ghi + test
 - [ ] 3.8 Web: Hộp hướng dẫn nhập Excel, màn hình "Kiểm tra trước khi nhập"; docs/excel-format.md
 - [ ] 3.9 API + Web: Điểm danh theo ngày và tiết
 - [ ] 3.10 API + Web: Lớp chủ nhiệm (danh sách HS, duyệt đơn xin nghỉ)
@@ -91,6 +91,8 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (3.1) Sổ liên lạc / Khảo sát / Tin tức của giáo viên dùng chung trang với học sinh (truyền role).
 - (3.2) Làm trước phần lõi API bảng điểm (`grade-sheets`: teaching, view, PUT lưu nháp, submit, unlock) vì trang chủ GV cần ĐTB từng lớp. Nộp = khóa luôn (LOCKED), quản trị mở khóa.
 - (3.5) Ô điểm giữ chuỗi người dùng gõ ("8,5") và chỉ đổi sang số khi lưu; phím Enter xuống ô cùng cột; cảnh báo khi rời trang chưa lưu.
+- (3.6) Dùng exceljs 4.4.0. File xuất: tiêu đề 3 dòng, dòng tiêu đề cột ở dòng 4 cố định (cố định luôn 3 cột STT/Mã/Tên), Data Validation 0–10, cột TB môn là công thức Excel.
+- (3.7) Nhập Excel không lưu trạng thái trên máy chủ: bước kiểm tra (apply=0) và bước xác nhận (apply=1) cùng gửi lại file; khi xác nhận máy chủ kiểm tra lại toàn bộ. Có lỗi ô / mã không thuộc lớp / mã trùng → không cho nhập.
 
 ## Lỗi/việc còn tồn
 
@@ -98,4 +100,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-3.6 — Cài exceljs (bản 4.x ổn định) cho apps/api; `apps/api/src/modules/grades/grade-excel.service.ts`: xuất bảng điểm .xlsx (tiêu đề trường/lớp/môn/HK, dòng tiêu đề cột cố định khi cuộn, data validation 0–10 cho ô điểm, cột TB môn là công thức), file mẫu (điền sẵn Mã HS + họ tên); endpoint GET /grade-sheets/export?…&template=1 trả file.
+3.8 — Web: `features/grades/components/ExcelImport.tsx` (hộp hướng dẫn bố cục như prototype .xlg, chọn cách xử lý ô trống, tải file mẫu, chọn file → POST /grade-sheets/import apply=0 → màn "Kiểm tra trước khi nhập" → xác nhận apply=1), nút Xuất Excel (tải blob); gắn vào GradeEntryPage qua prop excelActions; viết `docs/excel-format.md`.

@@ -8,6 +8,7 @@ import {
 import { Prisma } from '@prisma/client';
 import {
   calcSubjectAverage,
+  type GradeImportPreview,
   type GradeSheetKey,
   type GradeSheetRow,
   type GradeSheetView,
@@ -17,6 +18,7 @@ import {
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { SchoolContextService, teacherTitle } from '../../common/school/school-context.service';
 import type { RequestUser } from '../../common/types';
+import { buildGradeWorkbook, fieldLabel, parseGradeWorkbook, type GradeField } from './grade-excel';
 import { scoresOf } from './grade-report.service';
 
 /** Số cột TX mặc định: môn ≥ 3 tiết/tuần có 4 cột, còn lại 3 cột */
@@ -279,5 +281,102 @@ export class GradeSheetsService {
         missingFinal: n - scores.filter((sc) => sc.final !== null).length,
       };
     });
+  }
+
+  /** File Excel bảng điểm (template = file mẫu chỉ có mã + tên học sinh) */
+  async exportExcel(user: RequestUser, key: GradeSheetKey, template: boolean) {
+    const view = await this.view(user, key);
+    const buffer = await buildGradeWorkbook(view, template);
+    const name = `${template ? 'Mau-' : ''}BangDiem-${view.className}-${view.subject.code}-HK${
+      view.semester.name.endsWith('II') ? 2 : 1
+    }.xlsx`;
+    return { buffer, name };
+  }
+
+  /**
+   * Nhập điểm từ Excel.
+   * - apply = false: chỉ kiểm tra và trả về bản xem trước (không ghi gì)
+   * - apply = true : kiểm tra lại toàn bộ; nếu không có lỗi mới ghi vào CSDL
+   * - emptyMode: ô trống thì "keep" giữ nguyên điểm cũ, "clear" xóa điểm
+   */
+  async importExcel(
+    user: RequestUser,
+    key: GradeSheetKey,
+    buffer: Buffer,
+    emptyMode: 'keep' | 'clear',
+    apply: boolean,
+  ): Promise<GradeImportPreview> {
+    const view = await this.view(user, key);
+    if (view.status === 'LOCKED' || view.status === 'SUBMITTED') {
+      throw new ConflictException('Bảng điểm đã khóa, không nhập được');
+    }
+    let parsed;
+    try {
+      parsed = await parseGradeWorkbook(buffer, view.regularColumns);
+    } catch (e) {
+      throw new BadRequestException((e as Error).message);
+    }
+    const byCode = new Map(view.rows.map((r) => [r.code.toUpperCase(), r]));
+    const seen = new Map<string, number[]>();
+    for (const r of parsed.rows) seen.set(r.code, [...(seen.get(r.code) ?? []), r.rowNumber]);
+    const duplicateCodes = [...seen.entries()]
+      .filter(([, rows]) => rows.length > 1)
+      .map(([code, rows]) => ({ code, rows }));
+    const unknownCodes = parsed.rows
+      .filter((r) => !byCode.has(r.code))
+      .map((r) => ({ row: r.rowNumber, code: r.code }));
+
+    const get = (row: GradeSheetRow, f: GradeField) =>
+      f.kind === 'regular' ? (row.regular[f.index] ?? null) : row[f.kind];
+    const nextRows = new Map<string, GradeSheetRow>();
+    const changes: GradeImportPreview['changes'] = [];
+    for (const r of parsed.rows) {
+      const cur = byCode.get(r.code);
+      if (!cur || (seen.get(r.code)?.length ?? 0) > 1) continue;
+      const next: GradeSheetRow = { ...cur, regular: [...cur.regular] };
+      const items: GradeImportPreview['changes'][number]['items'] = [];
+      for (const v of r.values) {
+        if (v.blank && emptyMode === 'keep') continue;
+        const from = get(cur, v.field);
+        if (from === v.value) continue;
+        if (v.field.kind === 'regular') next.regular[v.field.index] = v.value;
+        else next[v.field.kind] = v.value;
+        items.push({ column: fieldLabel(v.field), from, to: v.value });
+      }
+      if (items.length) {
+        nextRows.set(cur.studentId, next);
+        changes.push({ studentId: cur.studentId, code: cur.code, fullName: cur.fullName, items });
+      }
+    }
+    const inFile = new Set(parsed.rows.map((r) => r.code));
+    const preview: GradeImportPreview = {
+      totalRows: parsed.rows.length,
+      matched: parsed.rows.filter((r) => byCode.has(r.code)).length,
+      changeCount: changes.reduce((n, c) => n + c.items.length, 0),
+      errors: parsed.errors,
+      unknownCodes,
+      duplicateCodes,
+      missingStudents: view.rows
+        .filter((r) => !inFile.has(r.code.toUpperCase()))
+        .map((r) => ({ code: r.code, fullName: r.fullName })),
+      changes,
+      blocked: parsed.errors.length > 0 || unknownCodes.length > 0 || duplicateCodes.length > 0,
+      applied: false,
+    };
+    if (!apply) return preview;
+    if (preview.blocked) throw new BadRequestException('File còn lỗi, chưa thể nhập');
+    if (nextRows.size) {
+      await this.save(user, {
+        ...key,
+        regularColumns: view.regularColumns,
+        rows: [...nextRows.values()].map((r) => ({
+          studentId: r.studentId,
+          regular: r.regular,
+          midterm: r.midterm,
+          final: r.final,
+        })),
+      });
+    }
+    return { ...preview, applied: true };
   }
 }

@@ -108,3 +108,31 @@ export interface TeacherDashboard {
   semesters: { id: string; name: string }[];
   classes: TeachingClass[];
 }
+
+/** Kết quả "Kiểm tra trước khi nhập" file Excel bảng điểm */
+export interface GradeImportPreview {
+  /** Số dòng học sinh đọc được trong file */
+  totalRows: number;
+  /** Số học sinh khớp Mã HS với lớp */
+  matched: number;
+  /** Số ô điểm sẽ thay đổi */
+  changeCount: number;
+  /** Lỗi theo từng ô, VD { cell: "D5", column: "TX1", message: "11 nằm ngoài thang 0–10" } */
+  errors: { cell: string; column: string; message: string }[];
+  /** Mã không thuộc lớp */
+  unknownCodes: { row: number; code: string }[];
+  /** Mã xuất hiện nhiều lần */
+  duplicateCodes: { code: string; rows: number[] }[];
+  /** Học sinh của lớp không có trong file */
+  missingStudents: { code: string; fullName: string }[];
+  changes: {
+    studentId: string;
+    code: string;
+    fullName: string;
+    items: { column: string; from: number | null; to: number | null }[];
+  }[];
+  /** true nếu có lỗi → không cho xác nhận nhập */
+  blocked: boolean;
+  /** Đã ghi vào CSDL (khi gọi xác nhận) */
+  applied: boolean;
+}

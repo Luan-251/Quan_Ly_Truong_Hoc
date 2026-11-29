@@ -1,5 +1,20 @@
-import { Body, Controller, Get, HttpCode, Post, Put, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Put,
+  Query,
+  Res,
+  StreamableFile,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Response } from 'express';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   gradeSheetKeySchema,
   saveGradeSheetSchema,
@@ -13,6 +28,12 @@ import type { RequestUser } from '../../common/types';
 import { GradeSheetsService } from './grade-sheets.service';
 
 const semesterQuery = z.object({ semesterId: z.string().min(1) });
+const exportQuery = gradeSheetKeySchema.extend({ template: z.enum(['0', '1']).default('0') });
+const importQuery = gradeSheetKeySchema.extend({
+  emptyMode: z.enum(['keep', 'clear']).default('keep'),
+  apply: z.enum(['0', '1']).default('0'),
+});
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 @ApiTags('grade-sheets')
 @ApiBearerAuth()
@@ -70,5 +91,46 @@ export class GradeSheetsController {
     @Body(new ZodValidationPipe(gradeSheetKeySchema)) body: GradeSheetKey,
   ) {
     return this.sheets.unlock(user, body);
+  }
+
+  @Get('export')
+  @Roles('TEACHER', 'ADMIN')
+  @ApiOperation({ summary: 'Xuất bảng điểm ra Excel (template=1: file mẫu chỉ có mã + tên HS)' })
+  async export(
+    @CurrentUser() user: RequestUser,
+    @Query(new ZodValidationPipe(exportQuery)) q: z.infer<typeof exportQuery>,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { template, ...key } = q;
+    const file = await this.sheets.exportExcel(user, key, template === '1');
+    res.set({
+      'Content-Type': XLSX,
+      'Content-Disposition': `attachment; filename="${file.name}"`,
+    });
+    return new StreamableFile(file.buffer);
+  }
+
+  @Post('import')
+  @HttpCode(200)
+  @Roles('TEACHER')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 2 * 1024 * 1024 } }))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } },
+  })
+  @ApiOperation({
+    summary: 'Nhập điểm từ Excel: apply=0 kiểm tra trước, apply=1 xác nhận ghi vào CSDL',
+  })
+  import(
+    @CurrentUser() user: RequestUser,
+    @Query(new ZodValidationPipe(importQuery)) q: z.infer<typeof importQuery>,
+    @UploadedFile() file: { originalname: string; buffer: Buffer } | undefined,
+  ) {
+    if (!file) throw new BadRequestException('Chưa chọn file');
+    if (!/\.xlsx$/i.test(file.originalname)) {
+      throw new BadRequestException('Chỉ nhận file Excel .xlsx');
+    }
+    const { emptyMode, apply, ...key } = q;
+    return this.sheets.importExcel(user, key, file.buffer, emptyMode, apply === '1');
   }
 }
