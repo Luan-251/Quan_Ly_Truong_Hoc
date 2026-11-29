@@ -16,6 +16,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ExamsModule } from './modules/exams/exams.module';
+import { HomeroomModule } from './modules/homeroom/homeroom.module';
 import { MessagesModule } from './modules/messages/messages.module';
 import { NewsModule } from './modules/news/news.module';
 import { ProfileRequestsModule } from './modules/profile-requests/profile-requests.module';
@@ -65,6 +66,7 @@ import { UsersModule } from './modules/users/users.module';
     SurveysModule,
     NewsModule,
     TeachersModule,
+    HomeroomModule,
   ],
   controllers: [AppController],
   providers: [

@@ -12,6 +12,7 @@ import { StudentAttendancePage } from '@/features/attendance/pages/StudentAttend
 import { TeacherAttendancePage } from '@/features/attendance/pages/TeacherAttendancePage';
 import { StudentExamsPage } from '@/features/exams/pages/StudentExamsPage';
 import { StudentFeesPage } from '@/features/fees/pages/StudentFeesPage';
+import { HomeroomPage } from '@/features/homeroom/pages/HomeroomPage';
 import { MessagesPage } from '@/features/messages/pages/MessagesPage';
 import { NewsPage } from '@/features/news/pages/NewsPage';
 import { TeacherProfilePage } from '@/features/profile/pages/TeacherProfilePage';
@@ -50,6 +51,7 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
   TEACHER: {
     'lich-day': <TeacherSchedulePage />,
     'diem-danh': <TeacherAttendancePage />,
+    'lop-chu-nhiem': <HomeroomPage />,
     'nhap-diem': <GradeEntryPage excelActions={(ctx) => <ExcelActions {...ctx} />} />,
     'ho-so': <TeacherProfilePage />,
     'so-lien-lac': <MessagesPage role="TEACHER" />,

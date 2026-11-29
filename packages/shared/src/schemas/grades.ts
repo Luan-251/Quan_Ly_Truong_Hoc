@@ -54,3 +54,17 @@ export const saveAttendanceSchema = z.object({
     .max(80),
 });
 export type SaveAttendanceInput = z.infer<typeof saveAttendanceSchema>;
+
+/** GVCN duyệt / từ chối đơn xin nghỉ */
+export const reviewLeaveSchema = z.object({
+  approve: z.boolean(),
+  note: z.string().trim().max(300).optional(),
+});
+export type ReviewLeaveInput = z.infer<typeof reviewLeaveSchema>;
+
+/** GVCN đánh giá rèn luyện học kỳ */
+export const setConductSchema = z.object({
+  studentId: z.string().min(1),
+  conduct: z.enum(['GOOD', 'FAIR', 'PASS', 'FAIL']),
+});
+export type SetConductInput = z.infer<typeof setConductSchema>;

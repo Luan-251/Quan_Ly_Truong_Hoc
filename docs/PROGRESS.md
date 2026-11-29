@@ -39,7 +39,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 3.7 API: Nhập Excel — đọc file, tìm dòng "Mã HS", kiểm tra trước khi nhập, xác nhận ghi + test
 - [x] 3.8 Web: Hộp hướng dẫn nhập Excel, màn hình "Kiểm tra trước khi nhập"; docs/excel-format.md
 - [x] 3.9 API + Web: Điểm danh theo ngày và tiết
-- [ ] 3.10 API + Web: Lớp chủ nhiệm (danh sách HS, duyệt đơn xin nghỉ)
+- [x] 3.10 API + Web: Lớp chủ nhiệm (danh sách HS, duyệt đơn xin nghỉ)
 - [ ] 3.11 API + Web: Lịch coi thi
 - [ ] 3.12 API + Web: Gửi nhắc nhở; Sổ liên lạc / Khảo sát / Tin tức / Hồ sơ cho giáo viên
 - [ ] 3.13 Kiểm tra cuối GĐ3, báo cáo `docs/reports/GD3.md`
@@ -95,11 +95,13 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (3.7) Nhập Excel không lưu trạng thái trên máy chủ: bước kiểm tra (apply=0) và bước xác nhận (apply=1) cùng gửi lại file; khi xác nhận máy chủ kiểm tra lại toàn bộ. Có lỗi ô / mã không thuộc lớp / mã trùng → không cho nhập.
 - (3.8) Giống bản mẫu: ô lỗi và dòng mã sai được BỎ QUA (không chặn cả file); chỉ chặn khi không có điểm nào để nhập. Chỉ nhận .xlsx (bỏ .csv của bản mẫu để một luồng xử lý thống nhất ở máy chủ).
 - (3.9) Điểm danh lưu cả trạng thái Có mặt (để biết đã điểm danh); trang HS chỉ hiện vắng/muộn. Tiết 0 = cả ngày chỉ GVCN. Không cho điểm danh ngày tương lai. Học sinh vắng mới → tự gửi nhắc nhở.
+- (3.10) Bỏ khung "Ban cán sự lớp" và "Ghi chú GVCN" của bản mẫu vì CSDL chưa có bảng tương ứng (ghi vào việc còn tồn để cân nhắc). Duyệt đơn → tự ghi vắng có phép cả ngày cho các ngày trong đơn + nhắc nhở cho học sinh. Xuất danh sách lớp dạng CSV ở frontend.
 
 ## Lỗi/việc còn tồn
 
 - (GĐ2) Gói JS web > 500 kB → chia nhỏ theo trang (React.lazy) ở GĐ5.
+- (3.10) Chưa có Ban cán sự lớp / Ghi chú GVCN (cần thêm bảng nếu muốn).
 
 ## Bước tiếp theo
 
-3.10 — API lớp chủ nhiệm trong `apps/api/src/modules/homeroom`: GET /homeroom (lớp CN, HS + TB tạm tính + vắng P/K + rèn luyện HK hiện tại, đơn xin nghỉ), POST /leave-requests/:id/review {approve, note} (GVCN duyệt; duyệt → ghi chuyên cần vắng có phép), PUT /homeroom/conduct {studentId, conduct}; Web `features/homeroom/pages/HomeroomPage.tsx`; route `/gv/lop-chu-nhiem`.
+3.11 — API GET /exams/proctoring (lịch coi thi GV từ ExamProctor: ngày, giờ, kỳ thi/môn, khối, phòng, nhiệm vụ, sắp tới/đã xong) trong `apps/api/src/modules/exams`; Web `features/exams/pages/ProctoringPage.tsx` (3 thẻ số liệu, bảng phân công); route `/gv/lich-coi-thi`.

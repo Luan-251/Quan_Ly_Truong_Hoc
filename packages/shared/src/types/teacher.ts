@@ -155,3 +155,30 @@ export interface ClassAttendance {
     note: string;
   }[];
 }
+
+/** GET /homeroom — lớp chủ nhiệm */
+export interface HomeroomInfo {
+  classId: string;
+  className: string;
+  room: string | null;
+  combination: string | null;
+  semester: { id: string; name: string } | null;
+  students: {
+    studentId: string;
+    userId: string;
+    code: string;
+    fullName: string;
+    avatarColor: string;
+    gender: 'MALE' | 'FEMALE';
+    dateOfBirth: DateKey;
+    parentName: string | null;
+    parentPhone: string | null;
+    status: 'STUDYING' | 'RESERVED' | 'TRANSFERRED_IN' | 'TRANSFERRED_OUT';
+    /** ĐTB các môn học kỳ hiện tại (tạm tính) */
+    average: number | null;
+    excused: number;
+    unexcused: number;
+    conduct: 'GOOD' | 'FAIR' | 'PASS' | 'FAIL' | null;
+  }[];
+  leaveRequests: import('./student').LeaveRequestItem[];
+}
