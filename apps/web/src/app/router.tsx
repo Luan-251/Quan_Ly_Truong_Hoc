@@ -24,6 +24,7 @@ import { AdminTeachersPage } from '@/features/admin/pages/AdminTeachersPage';
 import { AdminClassesPage } from '@/features/admin/pages/AdminClassesPage';
 import { AdminTimetablePage } from '@/features/admin/pages/AdminTimetablePage';
 import { AdjustmentsPanel } from '@/features/admin/components/AdjustmentsPanel';
+import { AdminExamsPage } from '@/features/admin/pages/AdminExamsPage';
 import { AdminSchoolYearPage } from '@/features/admin/pages/AdminSchoolYearPage';
 import { AdminStudentsPage } from '@/features/admin/pages/AdminStudentsPage';
 import { ExcelActions } from '@/features/grades/components/ExcelActions';
@@ -73,6 +74,7 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
     'giao-vien': <AdminTeachersPage />,
     'lop-mon': <AdminClassesPage />,
     'thoi-khoa-bieu': <AdminTimetablePage />,
+    'lich-thi': <AdminExamsPage />,
     'nam-hoc': <AdminSchoolYearPage adjustments={<AdjustmentsPanel />} />,
   },
 };

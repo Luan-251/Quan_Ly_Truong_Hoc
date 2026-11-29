@@ -178,3 +178,20 @@ export interface AdjustmentItem {
   lessonCount: number;
   createdAt: string;
 }
+
+export interface AdminExamRow {
+  id: string;
+  semesterName: string;
+  subjectId: string;
+  subjectName: string;
+  classId: string | null;
+  className: string | null;
+  grade: number | null;
+  kind: 'QUIZ' | 'MIDTERM' | 'FINAL';
+  title: string;
+  date: DateKey;
+  startTime: string;
+  durationMinutes: number;
+  room: string | null;
+  proctors: { teacherId: string; name: string }[];
+}

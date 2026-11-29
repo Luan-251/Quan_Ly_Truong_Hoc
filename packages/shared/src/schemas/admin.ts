@@ -174,3 +174,25 @@ export const adjustmentInputSchema = z
     message: '“Đến tiết” phải sau hoặc bằng “Từ tiết”',
   });
 export type AdjustmentInput = z.infer<typeof adjustmentInputSchema>;
+
+/** Thêm / sửa lịch thi: thi tập trung theo khối (grade) hoặc kiểm tra tại lớp (classId) */
+export const examInputSchema = z
+  .object({
+    subjectId: z.string().min(1, 'Chọn môn'),
+    grade: z.number().int().min(10).max(12).nullable().optional(),
+    classId: z.string().nullable().optional(),
+    kind: z.enum(['QUIZ', 'MIDTERM', 'FINAL']),
+    title: z.string().trim().min(3, 'Cần nhập tên kỳ thi').max(120),
+    date: dateKeyStr,
+    startTime: hhmm,
+    durationMinutes: z.number().int().min(10).max(240),
+    room: optionalText(50),
+  })
+  .refine((v) => !!v.grade !== !!v.classId, {
+    path: ['grade'],
+    message: 'Chọn khối (thi tập trung) hoặc lớp (kiểm tra tại lớp)',
+  });
+export type ExamInput = z.infer<typeof examInputSchema>;
+
+export const proctorsInputSchema = z.object({ teacherIds: z.array(z.string().min(1)).max(10) });
+export type ProctorsInput = z.infer<typeof proctorsInputSchema>;

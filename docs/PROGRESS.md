@@ -54,7 +54,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 4.6 API + Web: Năm học & khóa học (học kỳ, giờ tiết, ngày nghỉ & sự kiện, khóa học)
 - [x] 4.7 API: Điều chỉnh lịch theo ngày (kiểm tra, xem trước, áp dụng, xóa = khôi phục, gửi thông báo) + test
 - [x] 4.8 Web: Điều chỉnh lịch theo ngày (các bước, cảnh báo, xem trước trước → sau)
-- [ ] 4.9 API + Web: Lịch thi (thêm/sửa/xóa, phân công coi thi)
+- [x] 4.9 API + Web: Lịch thi (thêm/sửa/xóa, phân công coi thi)
 - [ ] 4.10 API + Web: Thông báo & nhắc nhở (tin tức, nhắc nhở toàn trường)
 - [ ] 4.11 API + Web: Tài khoản & phân quyền (khóa/mở, đặt lại mật khẩu)
 - [ ] 4.12 API + Web: Nhật ký hoạt động + Cấu hình
@@ -104,6 +104,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (4.5) Quản trị sửa TKB theo NGÀY (LessonOverride, áp dụng 1 tuần hoặc đến hết học kỳ) thay vì sửa TKB chuẩn theo tuần — an toàn hơn (khôi phục được). Dời buổi: kiểm tra ô đích phải trống. Có tùy chọn gửi nhắc nhở cho lớp + GV.
 - (4.6) Ngày nghỉ & sự kiện kiểm tra nằm trong năm học; phạm vi chọn Toàn trường / Khối. Sửa giờ tiết kiểm tra không chồng nhau, cho chọn thời lượng tiết (30–60 phút).
 - (4.7) Điều chỉnh lịch lưu trong ScheduleAdjustment + các LessonOverride gắn adjustmentId; thay đổi thủ công bị ghi đè được lưu ở cột previous (migration override_previous) để khi xóa điều chỉnh khôi phục đúng như cũ. Dời giờ dùng trạng thái "Rút ngắn" (SHORTENED, đổi giờ tiết) vì danh sách trạng thái theo PROMPT không có "dời giờ"; ghi chú nêu rõ.
+- (4.9) Lịch thi kiểm tra: ngày thuộc học kỳ, không Chủ nhật, không trùng ngày nghỉ; buổi thi tự hiện trên TKB (resolver).
 
 ## Lỗi/việc còn tồn
 
@@ -114,4 +115,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-4.9 — API `apps/api/src/modules/exams`: GET /exams (lọc học kỳ/khối), POST/PATCH/DELETE /exams (môn, khối hoặc lớp, kỳ, tiêu đề, ngày, giờ, thời lượng, phòng; kiểm tra ngày trong học kỳ, không Chủ nhật/ngày nghỉ), PUT /exams/:id/proctors {teacherIds}; Web `features/admin/pages/AdminExamsPage.tsx` (bảng lịch thi, lọc khối, thêm/sửa modal, phân công coi thi); route `/qt/lich-thi`.
+4.10 — Thông báo & nhắc nhở (quản trị): API `news` POST/PATCH/DELETE /news (tiêu đề, tóm tắt, nội dung, chuyên mục, ghim, ngày đăng) + GET /news?all=1; reminders đã hỗ trợ SCHOOL/GRADE/CLASS; Web `features/admin/pages/AdminAnnouncementsPage.tsx` (tab Gửi nhắc nhở dùng ReminderComposer với đích Toàn trường/Khối/Lớp; tab Tin tức: bảng + modal soạn); route `/qt/thong-bao`.
