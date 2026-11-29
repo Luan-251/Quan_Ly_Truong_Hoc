@@ -20,6 +20,7 @@ import { TeacherProfilePage } from '@/features/profile/pages/TeacherProfilePage'
 import { StudentProfilePage } from '@/features/profile/pages/StudentProfilePage';
 import { SendReminderPage } from '@/features/reminders/pages/SendReminderPage';
 import { StudentRemindersPage } from '@/features/reminders/pages/StudentRemindersPage';
+import { AdminStudentsPage } from '@/features/admin/pages/AdminStudentsPage';
 import { ExcelActions } from '@/features/grades/components/ExcelActions';
 import { GradeEntryPage } from '@/features/grades/pages/GradeEntryPage';
 import { StudentResultsPage } from '@/features/grades/pages/StudentResultsPage';
@@ -62,7 +63,9 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
     'khao-sat': <SurveysPage role="TEACHER" />,
     'tin-tuc': <NewsPage role="TEACHER" />,
   },
-  ADMIN: {},
+  ADMIN: {
+    'hoc-sinh': <AdminStudentsPage />,
+  },
 };
 
 /** Khu vực của một vai trò: /hs/*, /gv/*, /qt/* */

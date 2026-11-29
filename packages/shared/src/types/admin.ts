@@ -46,3 +46,45 @@ export interface AdminDashboard {
   pendingFees: number;
   recentLogs: AuditLogItem[];
 }
+
+/** Lớp (năm học hiện tại) */
+export interface ClassBrief {
+  id: string;
+  name: string;
+  grade: number;
+  room: string | null;
+  combination: string | null;
+  homeroomTeacherId: string | null;
+  homeroomTeacher: string | null;
+  studentCount: number;
+  femaleCount: number;
+}
+
+export type StudentStatus = 'STUDYING' | 'RESERVED' | 'TRANSFERRED_IN' | 'TRANSFERRED_OUT';
+
+/** Một dòng hồ sơ học sinh (quản trị) */
+export interface AdminStudentRow {
+  id: string;
+  userId: string;
+  code: string;
+  fullName: string;
+  gender: 'MALE' | 'FEMALE';
+  dateOfBirth: DateKey;
+  classId: string;
+  className: string;
+  parentName: string | null;
+  parentPhone: string | null;
+  address: string | null;
+  placeOfBirth: string | null;
+  ethnicity: string | null;
+  previousSchool: string | null;
+  status: StudentStatus;
+  avatarColor: string;
+  isActive: boolean;
+}
+
+/** Kết quả tạo tài khoản: mật khẩu tạm chỉ hiện MỘT lần */
+export interface CreatedAccount {
+  username: string;
+  temporaryPassword: string;
+}

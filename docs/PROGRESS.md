@@ -47,7 +47,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 ### GĐ4 — Quản trị
 
 - [x] 4.1 API + Web: Bảng điều khiển quản trị
-- [ ] 4.2 API + Web: Hồ sơ học sinh (lọc lớp theo khối, thêm/sửa/xóa)
+- [x] 4.2 API + Web: Hồ sơ học sinh (lọc lớp theo khối, thêm/sửa/xóa)
 - [ ] 4.3 API + Web: Giáo viên (danh sách, sửa, phân công)
 - [ ] 4.4 API + Web: Lớp & môn (khối → thẻ lớp → chi tiết lớp sửa được; môn học)
 - [ ] 4.5 API + Web: Thời khóa biểu & buổi học (sửa từng tiết, đổi tiết, dạy bù, dời, hủy)
@@ -99,6 +99,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (3.11) Nhiệm vụ coi thi hiển thị "Giám thị" (bảng ExamProctor chưa có cột nhiệm vụ); đổi lịch coi thi qua Sổ liên lạc thay vì form đề nghị riêng.
 - (3.12) Gửi nhắc nhở gửi ngay (bỏ tùy chọn hẹn giờ và gửi kèm email của bản mẫu vì chưa có máy chủ email / bộ lập lịch). Mỗi lớp nhận một bản riêng để đếm đã xem.
 - (4.1) Nhật ký hiển thị nhãn dễ đọc suy từ mã hành động (describe.ts); duyệt yêu cầu cập nhật hồ sơ chỉ đổi trạng thái + báo người gửi, quản trị tự sửa hồ sơ ở trang Hồ sơ.
+- (4.2) Học sinh mới: mã tự cấp theo khóa (HS + năm vào lớp 10 + số thứ tự), mật khẩu tạm ngẫu nhiên hiện 1 lần (không dùng mật khẩu mẫu). Chỉ xóa được hồ sơ chưa có điểm/chuyên cần/học phí; còn lại dùng trạng thái Chuyển đi.
 
 ## Lỗi/việc còn tồn
 
@@ -108,4 +109,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-4.2 — API quản trị học sinh trong `apps/api/src/modules/students`: GET /students?classId&q (danh sách + thống kê lớp), GET /classes?grade (danh sách lớp năm hiện tại, dùng chung), POST /students (cấp mã tự động theo khóa, tạo tài khoản mật khẩu mẫu buộc đổi), PATCH /students/:id, DELETE /students/:id (chỉ khi chưa có điểm; nếu có điểm → báo dùng trạng thái Chuyển đi); Web `features/admin/pages/AdminStudentsPage.tsx` (chọn lớp theo khối, tìm, bảng, modal thêm/sửa/xóa); route `/qt/hoc-sinh`.
+4.3 — API quản trị giáo viên trong `apps/api/src/modules/teachers`: GET /teachers (danh sách + tổ, môn, lớp dạy, tiết/tuần từ TKB, chủ nhiệm, trạng thái), PATCH /teachers/:id (tổ, môn chính, định mức, trạng thái, chức vụ...), PUT /teachers/:id/assignments {classIds, subjectId} (phân công môn chính cho các lớp; chuyển GV đang dạy lớp đó sang GV này), PUT /classes/:id/homeroom; Web `features/admin/pages/AdminTeachersPage.tsx`; route `/qt/giao-vien`.

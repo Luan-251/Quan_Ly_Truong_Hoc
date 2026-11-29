@@ -14,6 +14,7 @@ import { validateEnv, type Env } from './config/env';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
+import { ClassesModule } from './modules/classes/classes.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ExamsModule } from './modules/exams/exams.module';
 import { HomeroomModule } from './modules/homeroom/homeroom.module';
@@ -67,6 +68,7 @@ import { UsersModule } from './modules/users/users.module';
     NewsModule,
     TeachersModule,
     HomeroomModule,
+    ClassesModule,
   ],
   controllers: [AppController],
   providers: [
