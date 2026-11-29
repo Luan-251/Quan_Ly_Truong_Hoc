@@ -74,3 +74,32 @@ export const subjectUpdateSchema = z.object({
   defaultLesson: z.enum(['FLAG_CEREMONY', 'THEORY', 'PRACTICE', 'EXAM', 'HOLIDAY']),
 });
 export type SubjectUpdateInput = z.infer<typeof subjectUpdateSchema>;
+
+const dateKeyStr = z.string().refine(isDateKey, { message: 'Ngày không hợp lệ' });
+
+/** Sửa một tiết vào một ngày cụ thể (đổi tiết, dạy bù, dời, hủy...) */
+export const lessonEditSchema = z.object({
+  classId: z.string().min(1),
+  date: dateKeyStr,
+  periodNumber: z.number().int().min(1).max(9),
+  status: z.enum(['NORMAL', 'SWAPPED', 'MAKEUP', 'MOVED', 'CANCELLED', 'SHORTENED', 'ACTIVITY']),
+  subjectId: z.string().nullable().optional(),
+  room: z.string().trim().max(50).nullable().optional(),
+  note: z.string().trim().max(300).nullable().optional(),
+  /** Dời sang ngày / tiết khác (cùng tuần) */
+  moveToDate: dateKeyStr.optional(),
+  moveToPeriod: z.number().int().min(1).max(9).optional(),
+  /** Áp dụng cho N tuần liên tiếp (1 = chỉ tuần này), tối đa đến hết học kỳ */
+  weeks: z.number().int().min(1).max(25).default(1),
+  /** Gửi nhắc nhở cho học sinh lớp + giáo viên */
+  notify: z.boolean().default(true),
+});
+export type LessonEditInput = z.infer<typeof lessonEditSchema>;
+
+export const lessonResetSchema = z.object({
+  classId: z.string().min(1),
+  date: dateKeyStr,
+  periodNumber: z.number().int().min(1).max(9),
+  weeks: z.number().int().min(1).max(25).default(1),
+});
+export type LessonResetInput = z.infer<typeof lessonResetSchema>;

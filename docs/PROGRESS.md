@@ -50,7 +50,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 4.2 API + Web: Hồ sơ học sinh (lọc lớp theo khối, thêm/sửa/xóa)
 - [x] 4.3 API + Web: Giáo viên (danh sách, sửa, phân công)
 - [x] 4.4 API + Web: Lớp & môn (khối → thẻ lớp → chi tiết lớp sửa được; môn học)
-- [ ] 4.5 API + Web: Thời khóa biểu & buổi học (sửa từng tiết, đổi tiết, dạy bù, dời, hủy)
+- [x] 4.5 API + Web: Thời khóa biểu & buổi học (sửa từng tiết, đổi tiết, dạy bù, dời, hủy)
 - [ ] 4.6 API + Web: Năm học & khóa học (học kỳ, giờ tiết, ngày nghỉ & sự kiện, khóa học)
 - [ ] 4.7 API: Điều chỉnh lịch theo ngày (kiểm tra, xem trước, áp dụng, xóa = khôi phục, gửi thông báo) + test
 - [ ] 4.8 Web: Điều chỉnh lịch theo ngày (các bước, cảnh báo, xem trước trước → sau)
@@ -101,6 +101,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (4.1) Nhật ký hiển thị nhãn dễ đọc suy từ mã hành động (describe.ts); duyệt yêu cầu cập nhật hồ sơ chỉ đổi trạng thái + báo người gửi, quản trị tự sửa hồ sơ ở trang Hồ sơ.
 - (4.2) Học sinh mới: mã tự cấp theo khóa (HS + năm vào lớp 10 + số thứ tự), mật khẩu tạm ngẫu nhiên hiện 1 lần (không dùng mật khẩu mẫu). Chỉ xóa được hồ sơ chưa có điểm/chuyên cần/học phí; còn lại dùng trạng thái Chuyển đi.
 - (4.3) Phân công theo môn: tick lớp = GV này thay GV cũ của môn ở lớp đó (cập nhật TKB + bảng điểm nháp năm nay); bỏ tick = môn ở lớp đó chưa có GV. Dữ liệu mẫu có vài GV sinh tự động dạy 40 tiết (vượt định mức) — do seed, không phải lỗi.
+- (4.5) Quản trị sửa TKB theo NGÀY (LessonOverride, áp dụng 1 tuần hoặc đến hết học kỳ) thay vì sửa TKB chuẩn theo tuần — an toàn hơn (khôi phục được). Dời buổi: kiểm tra ô đích phải trống. Có tùy chọn gửi nhắc nhở cho lớp + GV.
 
 ## Lỗi/việc còn tồn
 
@@ -111,4 +112,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-4.5 — API TKB quản trị trong `apps/api/src/modules/timetable`: GET /timetable/classes/:id?from&to (QT xem TKB lớp), PUT /timetable/slots (sửa tiết chuẩn theo tuần: lớp, học kỳ, thứ, tiết, môn, GV, phòng, loại tiết; xóa tiết), PUT /lesson-overrides (thay đổi tiết theo ngày: đổi tiết, dạy bù, dời, hủy, ghi chú) và DELETE /lesson-overrides (khôi phục); Web `features/admin/pages/AdminTimetablePage.tsx` (chọn lớp, Tuần/Tháng, bấm tiết → khung sửa bên phải, danh sách điều chỉnh trong tuần); route `/qt/thoi-khoa-bieu`.
+4.6 — API `apps/api/src/modules/school-years`: PATCH /semesters/:id (ngày bắt đầu/kết thúc, kiểm tra không chồng nhau), PUT /periods (giờ 9 tiết, kiểm tra tăng dần, 45 phút), CRUD /holidays (tên, từ–đến, loại nghỉ/sự kiện, phạm vi), CRUD /courses; Web `features/admin/pages/AdminSchoolYearPage.tsx` (tabs Học kỳ & giờ tiết / Ngày nghỉ & sự kiện / Khóa học; tab Điều chỉnh lịch làm ở 4.8); route `/qt/nam-hoc`.

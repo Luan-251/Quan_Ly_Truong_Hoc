@@ -22,6 +22,7 @@ import { SendReminderPage } from '@/features/reminders/pages/SendReminderPage';
 import { StudentRemindersPage } from '@/features/reminders/pages/StudentRemindersPage';
 import { AdminTeachersPage } from '@/features/admin/pages/AdminTeachersPage';
 import { AdminClassesPage } from '@/features/admin/pages/AdminClassesPage';
+import { AdminTimetablePage } from '@/features/admin/pages/AdminTimetablePage';
 import { AdminStudentsPage } from '@/features/admin/pages/AdminStudentsPage';
 import { ExcelActions } from '@/features/grades/components/ExcelActions';
 import { GradeEntryPage } from '@/features/grades/pages/GradeEntryPage';
@@ -69,6 +70,7 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
     'hoc-sinh': <AdminStudentsPage />,
     'giao-vien': <AdminTeachersPage />,
     'lop-mon': <AdminClassesPage />,
+    'thoi-khoa-bieu': <AdminTimetablePage />,
   },
 };
 
