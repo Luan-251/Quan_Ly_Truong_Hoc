@@ -53,7 +53,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 4.5 API + Web: Thời khóa biểu & buổi học (sửa từng tiết, đổi tiết, dạy bù, dời, hủy)
 - [x] 4.6 API + Web: Năm học & khóa học (học kỳ, giờ tiết, ngày nghỉ & sự kiện, khóa học)
 - [x] 4.7 API: Điều chỉnh lịch theo ngày (kiểm tra, xem trước, áp dụng, xóa = khôi phục, gửi thông báo) + test
-- [ ] 4.8 Web: Điều chỉnh lịch theo ngày (các bước, cảnh báo, xem trước trước → sau)
+- [x] 4.8 Web: Điều chỉnh lịch theo ngày (các bước, cảnh báo, xem trước trước → sau)
 - [ ] 4.9 API + Web: Lịch thi (thêm/sửa/xóa, phân công coi thi)
 - [ ] 4.10 API + Web: Thông báo & nhắc nhở (tin tức, nhắc nhở toàn trường)
 - [ ] 4.11 API + Web: Tài khoản & phân quyền (khóa/mở, đặt lại mật khẩu)
@@ -114,4 +114,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-4.8 — Web `features/admin/components/AdjustmentsPanel.tsx`: form theo thứ tự (ngày DatePicker → phạm vi toàn trường/khối/lớp → buổi/khoảng tiết → loại điều chỉnh + tham số → lý do, người phụ trách), gọi /adjustments/preview khi đổi (debounce), hiện lỗi/cảnh báo, 3 số liệu, danh sách lớp, bảng trước→sau, nút Áp dụng; danh sách điều chỉnh đã có + Xóa (khôi phục); gắn vào tab "Điều chỉnh lịch theo ngày" của AdminSchoolYearPage (prop adjustments).
+4.9 — API `apps/api/src/modules/exams`: GET /exams (lọc học kỳ/khối), POST/PATCH/DELETE /exams (môn, khối hoặc lớp, kỳ, tiêu đề, ngày, giờ, thời lượng, phòng; kiểm tra ngày trong học kỳ, không Chủ nhật/ngày nghỉ), PUT /exams/:id/proctors {teacherIds}; Web `features/admin/pages/AdminExamsPage.tsx` (bảng lịch thi, lọc khối, thêm/sửa modal, phân công coi thi); route `/qt/lich-thi`.
