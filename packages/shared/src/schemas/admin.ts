@@ -196,3 +196,14 @@ export type ExamInput = z.infer<typeof examInputSchema>;
 
 export const proctorsInputSchema = z.object({ teacherIds: z.array(z.string().min(1)).max(10) });
 export type ProctorsInput = z.infer<typeof proctorsInputSchema>;
+
+/** Đăng / sửa tin tức */
+export const newsInputSchema = z.object({
+  title: z.string().trim().min(5, 'Cần nhập tiêu đề').max(200),
+  summary: z.string().trim().min(5, 'Cần nhập tóm tắt').max(400),
+  content: z.string().trim().max(10000).default(''),
+  category: z.enum(['Sự kiện', 'Học vụ', 'Thành tích', 'Tuyển sinh', 'Thông báo']),
+  isPinned: z.boolean().default(false),
+  publishedAt: dateKeyStr,
+});
+export type NewsInput = z.infer<typeof newsInputSchema>;

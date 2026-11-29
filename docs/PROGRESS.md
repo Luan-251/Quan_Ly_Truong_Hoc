@@ -55,7 +55,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 4.7 API: Điều chỉnh lịch theo ngày (kiểm tra, xem trước, áp dụng, xóa = khôi phục, gửi thông báo) + test
 - [x] 4.8 Web: Điều chỉnh lịch theo ngày (các bước, cảnh báo, xem trước trước → sau)
 - [x] 4.9 API + Web: Lịch thi (thêm/sửa/xóa, phân công coi thi)
-- [ ] 4.10 API + Web: Thông báo & nhắc nhở (tin tức, nhắc nhở toàn trường)
+- [x] 4.10 API + Web: Thông báo & nhắc nhở (tin tức, nhắc nhở toàn trường)
 - [ ] 4.11 API + Web: Tài khoản & phân quyền (khóa/mở, đặt lại mật khẩu)
 - [ ] 4.12 API + Web: Nhật ký hoạt động + Cấu hình
 - [ ] 4.13 Kiểm tra cuối GĐ4, báo cáo `docs/reports/GD4.md`
@@ -115,4 +115,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-4.10 — Thông báo & nhắc nhở (quản trị): API `news` POST/PATCH/DELETE /news (tiêu đề, tóm tắt, nội dung, chuyên mục, ghim, ngày đăng) + GET /news?all=1; reminders đã hỗ trợ SCHOOL/GRADE/CLASS; Web `features/admin/pages/AdminAnnouncementsPage.tsx` (tab Gửi nhắc nhở dùng ReminderComposer với đích Toàn trường/Khối/Lớp; tab Tin tức: bảng + modal soạn); route `/qt/thong-bao`.
+4.11 — API `users`: GET /users (đã có, thêm lọc khóa/chưa đổi MK), POST /users/:id/lock {locked} (khóa/mở, thu hồi refresh token), POST /users/:id/reset-password (mật khẩu tạm, buộc đổi), không cho tự khóa mình; Web `features/admin/pages/AdminAccountsPage.tsx` (lọc vai trò, tìm, bảng tài khoản, nút khóa/mở, đặt lại MK hiện mật khẩu tạm 1 lần, bảng ma trận phân quyền theo vai trò chỉ xem); route `/qt/tai-khoan`.
