@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Avatar, Icon, ThemeSwitch } from '@/components/ui';
 import { ChangePasswordModal } from '@/features/auth/components/ChangePasswordModal';
 import { useLogout } from '@/features/auth/hooks';
+import { useMenuBadges } from '../badges';
 import { menuPath, searchMenu } from '../menu';
 
 interface TopbarProps {
@@ -47,6 +48,7 @@ export function Topbar({ user, onToggleMenu }: TopbarProps) {
     setQ('');
     navigate(menuPath(role, key));
   };
+  const badges = useMenuBadges(role);
   const newsKey = role === 'ADMIN' ? 'thong-bao' : 'tin-tuc';
   const bellKey = role === 'STUDENT' ? 'nhac-nho' : 'gui-nhac-nho';
 
@@ -114,7 +116,14 @@ export function Topbar({ user, onToggleMenu }: TopbarProps) {
       <div className="hidden items-center gap-1 md:flex">
         <TopLink icon="home" label="Trang chủ" onClick={() => go('home')} />
         <TopLink icon="news" label="Tin tức" onClick={() => go(newsKey)} />
-        {role !== 'ADMIN' && <TopLink icon="bell" label="Nhắc nhở" onClick={() => go(bellKey)} />}
+        {role !== 'ADMIN' && (
+          <TopLink
+            icon="bell"
+            label="Nhắc nhở"
+            count={role === 'STUDENT' ? badges['nhac-nho'] : 0}
+            onClick={() => go(bellKey)}
+          />
+        )}
       </div>
 
       {/* Menu tài khoản */}
@@ -169,18 +178,26 @@ function TopLink({
   icon,
   label,
   onClick,
+  count = 0,
 }: {
   icon: 'home' | 'news' | 'bell';
   label: string;
   onClick: () => void;
+  count?: number;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-1.5 rounded-md p-1.5 text-[13px] text-mut hover:text-txt"
+      aria-label={count ? `${label} (${count} chưa xem)` : label}
+      className="relative flex items-center gap-1.5 rounded-md p-1.5 text-[13px] text-mut hover:text-txt"
     >
       <Icon name={icon} size={16} />
+      {count > 0 && (
+        <span className="absolute left-3.5 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-red px-1 text-[10px] font-bold text-white">
+          {count}
+        </span>
+      )}
       <span className="hidden lg:inline">{label}</span>
     </button>
   );

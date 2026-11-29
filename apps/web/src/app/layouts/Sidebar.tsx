@@ -2,6 +2,7 @@ import { MENUS, type Role } from '@school/shared';
 import { NavLink } from 'react-router-dom';
 import { Icon } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { useMenuBadges } from '../badges';
 import { menuPath } from '../menu';
 
 interface SidebarProps {
@@ -17,6 +18,7 @@ interface SidebarProps {
  * - Điện thoại / máy tính bảng: menu trượt từ trái, có lớp phủ tối phía sau.
  */
 export function Sidebar({ role, open, onNavigate }: SidebarProps) {
+  const badges = useMenuBadges(role);
   return (
     <>
       {/* Lớp phủ khi mở menu trên màn hình nhỏ */}
@@ -67,6 +69,14 @@ export function Sidebar({ role, open, onNavigate }: SidebarProps) {
               >
                 <Icon name={it.icon} size={18} />
                 <span>{it.label}</span>
+                {(badges[it.key] ?? 0) > 0 && (
+                  <span
+                    className="ml-auto rounded-lg bg-red px-1.5 text-[10px] font-bold text-white"
+                    aria-label={`${badges[it.key]} chưa xem`}
+                  >
+                    {badges[it.key]}
+                  </span>
+                )}
               </NavLink>
             ))}
           </div>

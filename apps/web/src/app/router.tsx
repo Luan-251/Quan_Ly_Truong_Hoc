@@ -13,6 +13,7 @@ import { StudentExamsPage } from '@/features/exams/pages/StudentExamsPage';
 import { StudentFeesPage } from '@/features/fees/pages/StudentFeesPage';
 import { MessagesPage } from '@/features/messages/pages/MessagesPage';
 import { StudentProfilePage } from '@/features/profile/pages/StudentProfilePage';
+import { StudentRemindersPage } from '@/features/reminders/pages/StudentRemindersPage';
 import { StudentResultsPage } from '@/features/grades/pages/StudentResultsPage';
 import { StudentTimetablePage } from '@/features/timetable/pages/StudentTimetablePage';
 import { GuestOnly, RequireAuth, RequireRole } from './guards';
@@ -35,6 +36,7 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
     'ho-so': <StudentProfilePage />,
     'hoc-phi': <StudentFeesPage />,
     'so-lien-lac': <MessagesPage role="STUDENT" />,
+    'nhac-nho': <StudentRemindersPage />,
   },
   TEACHER: {},
   ADMIN: {},

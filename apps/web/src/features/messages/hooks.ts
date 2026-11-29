@@ -17,6 +17,7 @@ export function useThread(userId: string | null) {
       const data = await messagesApi.thread(userId as string);
       // Mở hội thoại = đã đọc → cập nhật số chưa đọc ở danh sách
       void qc.invalidateQueries({ queryKey: ['messages', 'threads'] });
+      void qc.invalidateQueries({ queryKey: ['messages', 'unread'] });
       return data;
     },
     enabled: !!userId,

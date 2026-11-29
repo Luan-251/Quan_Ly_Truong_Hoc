@@ -24,7 +24,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 2.12 API + Web: Hồ sơ cá nhân (tabs, đổi mật khẩu, yêu cầu cập nhật)
 - [x] 2.13 API + Web: Học phí & khoản thu (tổng, bảng, mã QR chuyển khoản mẫu)
 - [x] 2.14 API + Web: Sổ liên lạc (hội thoại, gửi tin, tin nhắn mới)
-- [ ] 2.15 API + Web: Nhắc nhở (lọc, đánh dấu đã xem, số chưa xem trên sidebar/topbar)
+- [x] 2.15 API + Web: Nhắc nhở (lọc, đánh dấu đã xem, số chưa xem trên sidebar/topbar)
 - [ ] 2.16 API + Web: Khảo sát (danh sách, làm khảo sát) + Tin tức (lọc chuyên mục, chi tiết)
 - [ ] 2.17 Kiểm tra cuối GĐ2 (lint/format/typecheck/test/build, trình duyệt 3 vai trò + điện thoại), báo cáo `docs/reports/GD2.md`
 
@@ -95,4 +95,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-2.15 — Web `features/reminders/pages/StudentRemindersPage.tsx` (tabs lọc Tất cả / Chưa xem / Thi – kiểm tra / Bài tập / Nhà trường, chi tiết, đánh dấu đã xem, nút Trả lời qua Sổ liên lạc); số chưa xem trên sidebar (`app/layouts/Sidebar.tsx`, dùng useUnreadReminders) và chuông trên Topbar; route `/hs/nhac-nho`.
+2.16 — API `apps/api/src/modules/surveys` (GET /surveys/me theo đối tượng vai trò/lớp, POST /surveys/:id/responses kiểm tra hạn + câu hỏi) và `news` (GET /news?category=); Web `features/surveys/pages/SurveysPage.tsx` + `features/news/pages/NewsPage.tsx` (dùng chung HS/GV); route `/hs/khao-sat`, `/hs/tin-tuc`.
