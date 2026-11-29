@@ -16,6 +16,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ExamsModule } from './modules/exams/exams.module';
+import { MessagesModule } from './modules/messages/messages.module';
 import { ProfileRequestsModule } from './modules/profile-requests/profile-requests.module';
 import { RemindersModule } from './modules/reminders/reminders.module';
 import { FeesModule } from './modules/fees/fees.module';
@@ -57,6 +58,7 @@ import { UsersModule } from './modules/users/users.module';
     DashboardModule,
     ProfileRequestsModule,
     FeesModule,
+    MessagesModule,
   ],
   controllers: [AppController],
   providers: [

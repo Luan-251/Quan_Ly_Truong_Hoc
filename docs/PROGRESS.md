@@ -23,7 +23,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 2.11 API + Web: Chuyên cần (lịch tháng, thống kê, gửi đơn xin nghỉ)
 - [x] 2.12 API + Web: Hồ sơ cá nhân (tabs, đổi mật khẩu, yêu cầu cập nhật)
 - [x] 2.13 API + Web: Học phí & khoản thu (tổng, bảng, mã QR chuyển khoản mẫu)
-- [ ] 2.14 API + Web: Sổ liên lạc (hội thoại, gửi tin, tin nhắn mới)
+- [x] 2.14 API + Web: Sổ liên lạc (hội thoại, gửi tin, tin nhắn mới)
 - [ ] 2.15 API + Web: Nhắc nhở (lọc, đánh dấu đã xem, số chưa xem trên sidebar/topbar)
 - [ ] 2.16 API + Web: Khảo sát (danh sách, làm khảo sát) + Tin tức (lọc chuyên mục, chi tiết)
 - [ ] 2.17 Kiểm tra cuối GĐ2 (lint/format/typecheck/test/build, trình duyệt 3 vai trò + điện thoại), báo cáo `docs/reports/GD2.md`
@@ -87,6 +87,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (2.10) Số báo danh tính từ thứ tự trong sổ (theo tên): kiểm tra tại lớp "11A3-1", thi tập trung "110301" (khối-lớp-thứ tự) vì CSDL không lưu SBD.
 - (2.12) Tab Tài khoản chỉ có đổi mật khẩu; bỏ các nút gạt nhận thông báo / phiên đăng nhập của bản mẫu vì chưa có chức năng thật phía máy chủ (tránh nút giả). Yêu cầu cập nhật hồ sơ lưu bảng ProfileUpdateRequest, quản trị duyệt ở GĐ4.
 - (2.13) Không vẽ mã QR giả (bản mẫu có QR minh họa) vì QR không quét được sẽ gây hiểu nhầm; hiện thông tin chuyển khoản mẫu. Học sinh bấm “Tôi đã chuyển khoản” → trạng thái "Chờ đối soát" (FeeStatus.PENDING), chỉ quản trị xác nhận "Đã nộp".
+- (2.14) Quyền nhắn tin kiểm tra ở backend: HS ↔ GV dạy/chủ nhiệm lớp + quản trị; GV ↔ HS lớp mình dạy, GV cùng tổ, quản trị; luôn được trả lời người đã nhắn cho mình. Màu nền nhạt dùng color-mix vì màu Tailwind lấy từ biến CSS không hỗ trợ /opacity.
 
 ## Lỗi/việc còn tồn
 
@@ -94,4 +95,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-2.14 — API `apps/api/src/modules/messages` (GET /messages/contacts, GET /messages/threads, GET /messages/threads/:userId (đánh dấu đã đọc), POST /messages; HS chỉ nhắn GV dạy lớp mình + quản trị; GV chỉ nhắn HS lớp mình dạy + quản trị); Web `features/messages/pages/MessagesPage.tsx` dùng chung HS/GV; route `/hs/so-lien-lac`.
+2.15 — Web `features/reminders/pages/StudentRemindersPage.tsx` (tabs lọc Tất cả / Chưa xem / Thi – kiểm tra / Bài tập / Nhà trường, chi tiết, đánh dấu đã xem, nút Trả lời qua Sổ liên lạc); số chưa xem trên sidebar (`app/layouts/Sidebar.tsx`, dùng useUnreadReminders) và chuông trên Topbar; route `/hs/nhac-nho`.

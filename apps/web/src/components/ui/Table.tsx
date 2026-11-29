@@ -74,7 +74,7 @@ export function Table<T>({
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={cn(
                   onRowClick && 'cursor-pointer hover:[&>td]:bg-hov',
-                  activeKey === k && '[&>td]:bg-pri/10',
+                  activeKey === k && '[&>td]:bg-[color-mix(in_srgb,var(--pri)_10%,transparent)]',
                 )}
               >
                 {columns.map((c) => (

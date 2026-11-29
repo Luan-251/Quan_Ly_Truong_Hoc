@@ -11,6 +11,7 @@ import { NotFoundPage } from '@/features/dashboard/pages/NotFoundPage';
 import { StudentAttendancePage } from '@/features/attendance/pages/StudentAttendancePage';
 import { StudentExamsPage } from '@/features/exams/pages/StudentExamsPage';
 import { StudentFeesPage } from '@/features/fees/pages/StudentFeesPage';
+import { MessagesPage } from '@/features/messages/pages/MessagesPage';
 import { StudentProfilePage } from '@/features/profile/pages/StudentProfilePage';
 import { StudentResultsPage } from '@/features/grades/pages/StudentResultsPage';
 import { StudentTimetablePage } from '@/features/timetable/pages/StudentTimetablePage';
@@ -33,6 +34,7 @@ const PAGES: Record<Role, Record<string, ReactElement>> = {
     'chuyen-can': <StudentAttendancePage />,
     'ho-so': <StudentProfilePage />,
     'hoc-phi': <StudentFeesPage />,
+    'so-lien-lac': <MessagesPage role="STUDENT" />,
   },
   TEACHER: {},
   ADMIN: {},
