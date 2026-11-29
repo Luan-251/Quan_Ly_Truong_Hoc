@@ -383,4 +383,32 @@ export class GradeSheetsService {
     }
     return { ...preview, applied: true };
   }
+
+  /** (Quản trị) Các bảng điểm đã nộp / khóa của năm học hiện tại */
+  async lockedSheets() {
+    const year = await this.ctx.currentYear();
+    const rows = await this.prisma.gradeSheet.findMany({
+      where: {
+        status: { in: ['LOCKED', 'SUBMITTED'] },
+        semesterId: { in: year.semesters.map((s) => s.id) },
+      },
+      include: {
+        class: { select: { name: true } },
+        subject: { select: { name: true } },
+        semester: { select: { name: true } },
+        teacher: { select: { fullName: true, gender: true } },
+      },
+      orderBy: { lockedAt: 'desc' },
+    });
+    return rows.map((r) => ({
+      classId: r.classId,
+      subjectId: r.subjectId,
+      semesterId: r.semesterId,
+      className: r.class.name,
+      subjectName: r.subject.name,
+      semesterName: r.semester.name,
+      teacherName: teacherTitle(r.teacher),
+      lockedAt: r.lockedAt?.toISOString() ?? null,
+    }));
+  }
 }

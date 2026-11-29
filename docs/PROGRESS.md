@@ -57,7 +57,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 4.9 API + Web: Lịch thi (thêm/sửa/xóa, phân công coi thi)
 - [x] 4.10 API + Web: Thông báo & nhắc nhở (tin tức, nhắc nhở toàn trường)
 - [x] 4.11 API + Web: Tài khoản & phân quyền (khóa/mở, đặt lại mật khẩu)
-- [ ] 4.12 API + Web: Nhật ký hoạt động + Cấu hình
+- [x] 4.12 API + Web: Nhật ký hoạt động + Cấu hình
 - [ ] 4.13 Kiểm tra cuối GĐ4, báo cáo `docs/reports/GD4.md`
 
 ### GĐ5 — Hoàn thiện
@@ -106,6 +106,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (4.7) Điều chỉnh lịch lưu trong ScheduleAdjustment + các LessonOverride gắn adjustmentId; thay đổi thủ công bị ghi đè được lưu ở cột previous (migration override_previous) để khi xóa điều chỉnh khôi phục đúng như cũ. Dời giờ dùng trạng thái "Rút ngắn" (SHORTENED, đổi giờ tiết) vì danh sách trạng thái theo PROMPT không có "dời giờ"; ghi chú nêu rõ.
 - (4.9) Lịch thi kiểm tra: ngày thuộc học kỳ, không Chủ nhật, không trùng ngày nghỉ; buổi thi tự hiện trên TKB (resolver).
 - (4.11) Khóa tài khoản thu hồi refresh token (đăng xuất ở lần làm mới token, tối đa 15 phút với access token hiện tại). Đặt lại mật khẩu sinh mật khẩu tạm ngẫu nhiên, hiện 1 lần, buộc đổi. Không cho tự khóa mình. Ma trận phân quyền chỉ xem (quyền cố định theo vai trò, kiểm tra ở backend).
+- (4.12) Trang Cấu hình không thêm bảng thiết lập mới: hiển thị thông tin hệ thống, nút theme, liên kết tới các trang thiết lập, và chỗ quản trị MỞ KHÓA bảng điểm đã nộp (theo yêu cầu "Muốn sửa cần đề nghị quản trị mở khóa").
 
 ## Lỗi/việc còn tồn
 
@@ -116,4 +117,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-4.12 — Web `features/admin/pages/AdminAuditLogPage.tsx` (lọc nhóm, tìm, phân trang, dùng GET /audit-logs đã có nhãn) + `AdminSettingsPage.tsx` (Cấu hình: thông tin trường lưu bảng Setting mới? → quyết định: trang Cấu hình hiển thị thông tin hệ thống chỉ đọc + liên kết tới các trang cài đặt; không thêm bảng); routes `/qt/nhat-ky`, `/qt/cau-hinh`.
+4.13 — Kiểm tra cuối GĐ4: lint/format/typecheck/test/build; chụp /qt/* máy tính + điện thoại; báo cáo `docs/reports/GD4.md`; README thêm "Thử nhanh GĐ4"; cập nhật docs/api.md danh sách endpoint; tắt dev server.

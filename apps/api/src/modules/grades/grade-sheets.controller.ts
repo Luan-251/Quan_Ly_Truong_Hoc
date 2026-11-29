@@ -51,6 +51,13 @@ export class GradeSheetsController {
     return this.sheets.teachingSummaries(user, q.semesterId);
   }
 
+  @Get('locked')
+  @Roles('ADMIN')
+  @ApiOperation({ summary: 'Bảng điểm đã nộp / khóa (quản trị)' })
+  locked() {
+    return this.sheets.lockedSheets();
+  }
+
   @Get('view')
   @Roles('TEACHER', 'ADMIN')
   @ApiOperation({ summary: 'Xem bảng điểm (lớp × môn × học kỳ)' })
