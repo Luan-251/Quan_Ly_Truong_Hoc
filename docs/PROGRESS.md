@@ -4,7 +4,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Giai đoạn hiện tại
 
-**ĐÃ XONG TOÀN BỘ GĐ2–GĐ6** (xem docs/reports/TONG_KET.md — xem docs/reports/)
+**ĐÃ XONG TOÀN BỘ GĐ2–GĐ6** (xem docs/reports/TONG_KET.md)
 
 ## Checklist
 
