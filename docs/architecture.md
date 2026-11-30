@@ -6,7 +6,7 @@
 flowchart LR
   subgraph Client
     W[Web React<br/>apps/web]
-    M[App di động Capacitor<br/>apps/mobile – GĐ6]
+    M[App di động Capacitor<br/>apps/mobile]
   end
   W -- "HTTPS /api (JWT)" --> A[API NestJS<br/>apps/api]
   M -- "HTTPS /api (JWT)" --> A
@@ -15,7 +15,7 @@ flowchart LR
   S -.dùng chung.-> A
 ```
 
-- **Monorepo pnpm**: `apps/api`, `apps/web`, `packages/shared` (sau này thêm `apps/mobile`).
+- **Monorepo pnpm**: `apps/api`, `apps/web`, `packages/shared` và `apps/mobile` (Capacitor, bọc bản build của `apps/web`).
 - **packages/shared** là nguồn sự thật cho: schema Zod (form ở web và kiểm tra dữ liệu ở API dùng _cùng một schema_), vai trò, menu theo vai trò, loại tiết + màu, giờ tiết mặc định, công thức tính điểm.
   - Web và test đọc thẳng mã nguồn TypeScript (alias trong `vite.config.ts`, `jest.config.js`).
   - API khi chạy thật dùng bản build `packages/shared/dist` (CommonJS) → các lệnh `pnpm dev`, `pnpm build`, `pnpm db:*` đều tự build shared trước.

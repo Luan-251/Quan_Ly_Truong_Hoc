@@ -4,7 +4,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Giai đoạn hiện tại
 
-**GĐ6 — App di động** (GĐ2–GĐ5 xong — xem docs/reports/)
+**ĐÃ XONG TOÀN BỘ GĐ2–GĐ6** (xem docs/reports/TONG_KET.md — xem docs/reports/)
 
 ## Checklist
 
@@ -73,8 +73,8 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 - [x] 6.1 apps/mobile: capacitor.config.ts, scripts sao chép build web, cấu hình API URL
 - [x] 6.2 Thêm nền tảng Android/iOS, kiểm tra không dùng API chỉ có trên máy tính (tải file, lưu file)
-- [ ] 6.3 Hướng dẫn build Android/iOS (docs/mobile.md), thử build nếu máy có SDK
-- [ ] 6.4 Kiểm tra cuối GĐ6, báo cáo `docs/reports/GD6.md`, `docs/reports/TONG_KET.md`
+- [x] 6.3 Hướng dẫn build Android/iOS (docs/mobile.md), thử build nếu máy có SDK
+- [x] 6.4 Kiểm tra cuối GĐ6, báo cáo `docs/reports/GD6.md`, `docs/reports/TONG_KET.md`
 
 ## Quyết định đã tự chọn
 
@@ -114,12 +114,14 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (5.4) Job e2e trong CI dùng Postgres service + `cp .env.example .env` (biến DATABASE_URL/JWT_ACCESS_SECRET của job được ưu tiên); tải báo cáo khi lỗi. Mỗi vai trò đổi mật khẩu lần đầu ngay trong test (reseed đầu mỗi lần chạy).
 - (6.1) Capacitor 8.6.3 (gói mới, không nâng major của gói cũ). `androidScheme: https` → origin `https://localhost` (Android) / `capacitor://localhost` (iOS) phải thêm vào CORS_ORIGINS. Build web cho app bắt buộc đặt `VITE_API_URL` tuyệt đối kết thúc bằng `/api` (script `build-web.mjs` kiểm tra), nên app không dùng proxy Vite. appId `vn.edu.saomai.truonghoc`.
 - (6.2) Đã `cap add android` + `cap add ios` (mã nền tảng được commit; thư mục build/Pods bị bỏ qua). Tải file: `lib/download.ts` có nhánh app (Filesystem ghi vào Cache + Share mở bảng chia sẻ), plugin nạp động. `window.confirm` giữ nguyên vì WebView của Capacitor hỗ trợ hộp thoại JS. Không dùng `window.print`/`window.open`/clipboard trong mã web.
+- (6.3) Không thử `gradlew assembleDebug` vì máy chưa có Android SDK (JDK 21 có sẵn); không tự tải SDK. Ghi rõ trong GD6.md và TONG_KET.md.
 
 ## Lỗi/việc còn tồn
 
+- (GĐ6) Chưa build thử APK/iOS (thiếu Android SDK / macOS) — cần người dùng.
 - (3.10) Chưa có Ban cán sự lớp / Ghi chú GVCN (cần thêm bảng nếu muốn).
 - (4.3) Seed: một số GV sinh tự động bị phân 6 lớp × môn 4 tiết = vượt định mức; có thể cân bằng lại dữ liệu mẫu.
 
 ## Bước tiếp theo
 
-6.3 — Viết `docs/mobile.md` (yêu cầu: JDK 21 + Android Studio/SDK, Xcode trên macOS; đặt `VITE_API_URL`, CORS_ORIGINS; lệnh `pnpm --filter @school/mobile sync/android/ios`; ký bản phát hành; biểu tượng/splash; HTTP trong mạng nội bộ). Thử `gradlew assembleDebug` trong `apps/mobile/android` nếu máy có Android SDK (java đã có trên máy; kiểm tra ANDROID_HOME / `sdk.dir`). Thêm mục vào README.
+Không còn việc trong checklist. Việc ngoài phạm vi (cần người dùng): cài Android SDK / dùng macOS để build thử app, triển khai lên máy chủ, xem mục "Việc còn tồn" trong `docs/reports/TONG_KET.md`.

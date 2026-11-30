@@ -17,7 +17,7 @@ Giao diện chuẩn theo bản mẫu đã duyệt: [`docs/prototype/index.html`]
 - [x] **GĐ3** — Trang Giáo viên, nhập điểm + Excel ([báo cáo](docs/reports/GD3.md))
 - [x] **GĐ4** — Trang Quản trị, điều chỉnh lịch ([báo cáo](docs/reports/GD4.md))
 - [x] **GĐ5** — Hoàn thiện, e2e Playwright, tài liệu ([báo cáo](docs/reports/GD5.md))
-- [ ] GĐ6 — App Android/iOS (Capacitor)
+- [x] **GĐ6** — App Android/iOS (Capacitor) — xem [docs/mobile.md](docs/mobile.md) ([báo cáo](docs/reports/GD6.md))
 
 ## Cần cài trước
 
@@ -127,6 +127,15 @@ pnpm e2e                                # đặt E2E_SKIP_SEED=1 để không n�
 ```
 
 Bộ test gồm: đăng nhập / đổi mật khẩu lần đầu, học sinh xem TKB + điểm, giáo viên nhập điểm (lưu nháp, nộp & khóa), quản trị điều chỉnh lịch theo ngày.
+
+## App điện thoại
+
+`apps/mobile` (Capacitor) bọc giao diện web thành app Android/iOS. Hướng dẫn build: [docs/mobile.md](docs/mobile.md).
+
+```powershell
+$env:VITE_API_URL = "https://api.truong.example/api"
+pnpm --filter @school/mobile sync
+```
 
 ## Lệnh thường dùng
 
