@@ -69,6 +69,7 @@ erDiagram
   User ||--o{ SurveyResponse : ""
   User ||--o{ News : "đăng"
   Student ||--o{ Fee : ""
+  User ||--o{ ProfileUpdateRequest : "gửi yêu cầu cập nhật hồ sơ"
 ```
 
 ## Bảng và ràng buộc chính
@@ -93,7 +94,8 @@ erDiagram
 |                | `Attendance`                            | (`studentId`, `date`, `periodNumber`) unique; `periodNumber = 0` = cả ngày           |
 | Liên lạc       | `ReminderRecipient`                     | (`reminderId`, `userId`) unique; index (`userId`, `readAt`) để đếm chưa xem          |
 |                | `SurveyResponse`                        | (`surveyId`, `userId`) unique — mỗi người trả lời 1 lần                              |
-| Khác           | `AuditLog`                              | index `createdAt`, `userId`                                                          |
+| Khác           | `ProfileUpdateRequest`                  | index (`status`, `createdAt`); quản trị duyệt (chỉ đổi trạng thái + báo người gửi)   |
+|                | `AuditLog`                              | index `createdAt`, `userId`                                                          |
 
 ## Lệnh thường dùng
 

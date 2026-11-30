@@ -16,7 +16,7 @@ Giao diện chuẩn theo bản mẫu đã duyệt: [`docs/prototype/index.html`]
 - [x] **GĐ2** — Trang Học sinh ([báo cáo](docs/reports/GD2.md))
 - [x] **GĐ3** — Trang Giáo viên, nhập điểm + Excel ([báo cáo](docs/reports/GD3.md))
 - [x] **GĐ4** — Trang Quản trị, điều chỉnh lịch ([báo cáo](docs/reports/GD4.md))
-- [ ] GĐ5 — Hoàn thiện, e2e Playwright, tài liệu
+- [ ] GĐ5 — Hoàn thiện, e2e Playwright, tài liệu (đang làm)
 - [ ] GĐ6 — App Android/iOS (Capacitor)
 
 ## Cần cài trước
@@ -116,6 +116,17 @@ học phí, khảo sát. Mọi học sinh khác có mã dạng `HS2026xxx` (kh�
 3. **Thời khóa biểu & buổi học**: bấm một tiết → đổi trạng thái _Hủy_ / _Dạy bù_ / dời sang ô khác → _Lưu_; _Khôi phục gốc_.
 4. **Hồ sơ học sinh** (thêm HS → nhận mật khẩu tạm), **Giáo viên** (phân công lớp), **Lớp & môn**, **Lịch thi**,
    **Thông báo & nhắc nhở**, **Tài khoản** (khóa / đặt lại mật khẩu), **Nhật ký hoạt động**, **Cấu hình** (mở khóa bảng điểm).
+
+## Kiểm thử đầu-cuối (e2e)
+
+Cần PostgreSQL đang chạy (`pnpm db:up`) và đã có `.env`. Lệnh sau tự nạp lại dữ liệu mẫu, bật API + web rồi chạy Playwright:
+
+```powershell
+pnpm exec playwright install chromium   # lần đầu
+pnpm e2e                                # đặt E2E_SKIP_SEED=1 để không nạp lại dữ liệu
+```
+
+Bộ test gồm: đăng nhập / đổi mật khẩu lần đầu, học sinh xem TKB + điểm, giáo viên nhập điểm (lưu nháp, nộp & khóa), quản trị điều chỉnh lịch theo ngày.
 
 ## Lệnh thường dùng
 

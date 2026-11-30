@@ -35,8 +35,12 @@ src/
     filters/              # AllExceptionsFilter → { statusCode, message, errors? }
     interceptors/         # AuditInterceptor (ghi nhật ký mọi POST/PUT/PATCH/DELETE)
   modules/
-    auth/ users/ audit-logs/    # GĐ1
-    ...                          # các module nghiệp vụ thêm ở GĐ2–GĐ4
+    auth/ users/ audit-logs/                          # GĐ1
+    students/ teachers/ classes/ subjects/            # hồ sơ, lớp, môn, phân công
+    school-years/ timetable/ adjustments/ exams/      # năm học, TKB (resolver theo ngày), điều chỉnh lịch, lịch thi
+    grades/ attendance/ homeroom/ fees/               # bảng điểm (+ Excel), chuyên cần, chủ nhiệm, học phí
+    reminders/ messages/ surveys/ news/ dashboard/    # liên lạc, trang chủ theo vai trò
+    profile-requests/                                 # yêu cầu cập nhật hồ sơ
 ```
 
 Thứ tự xử lý một request:
@@ -77,5 +81,17 @@ src/
 - **Form**: React Hook Form + `zodResolver(schema từ packages/shared)`.
 - **Đường dẫn**: `/dang-nhap`, `/doi-mat-khau`, `/hs/*`, `/gv/*`, `/qt/*`. Vào khu vực sai vai trò → về trang chủ của mình.
 - **Theme**: thuộc tính `data-theme` trên `<html>`, lưu `localStorage['saomai-ui']`, áp dụng trước khi React chạy (không nháy màu).
+- **Tách gói**: mọi trang nghiệp vụ nạp bằng `React.lazy` (trong `app/router.tsx`); thư viện tách thành các gói `react`, `data`, `forms`, `vendor` (`vite.config.ts`).
+- **Trợ năng**: `Modal` giữ focus + Esc + trả focus; liên kết “Bỏ qua tới nội dung chính”; màu chữ đạt tương phản ≥ 4.5 ở cả hai theme (nền nút chính dùng `--pri-btn`).
 - **Responsive**: ≥1000px sidebar cố định; nhỏ hơn → menu trượt có lớp phủ. Chỉ dùng API web chuẩn để Capacitor bọc được.
 - **Phiên**: “Ghi nhớ” → `localStorage`, không → `sessionStorage`. 401 → tự gọi `/auth/refresh` một lần rồi gửi lại request.
+
+## Kiểm thử
+
+| Loại                | Công cụ                                     | Chạy                                               |
+| ------------------- | ------------------------------------------- | -------------------------------------------------- |
+| Đơn vị shared / web | Vitest (+ Testing Library)                  | `pnpm test`                                        |
+| Đơn vị API          | Jest                                        | `pnpm test`                                        |
+| Đầu-cuối            | Playwright (`e2e/`, `playwright.config.ts`) | `pnpm e2e` — tự nạp lại dữ liệu mẫu, bật API + web |
+
+CI (`.github/workflows/ci.yml`): job _Lint + Test + Build_, job _Migrate + seed_, job _E2E (Playwright)_ trên PostgreSQL 16.

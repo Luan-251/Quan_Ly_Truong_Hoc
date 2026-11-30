@@ -66,7 +66,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 5.2 Kiểm tra trợ năng (nhãn, focus, tương phản, bàn phím) và sửa
 - [x] 5.3 Playwright: cài đặt + e2e đăng nhập/đổi mật khẩu, học sinh xem TKB/điểm
 - [x] 5.4 Playwright: e2e giáo viên nhập điểm, quản trị điều chỉnh lịch; chạy trong CI
-- [ ] 5.5 Tài liệu: README, docs/api.md, architecture.md, database.md cập nhật
+- [x] 5.5 Tài liệu: README, docs/api.md, architecture.md, database.md cập nhật
 - [ ] 5.6 Kiểm tra cuối GĐ5, báo cáo `docs/reports/GD5.md`
 
 ### GĐ6 — App di động (Capacitor)
@@ -120,4 +120,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-5.5 — Tài liệu: README (mục e2e, Thử nhanh GĐ5), docs/api.md rà lại, docs/architecture.md và docs/database.md cập nhật theo GĐ2–GĐ4 (bảng mới: StudentEvaluation, ProfileUpdateRequest, LessonOverride, ScheduleAdjustment...).
+5.6 — Kiểm tra cuối GĐ5: lint/format/typecheck/test/build + `pnpm e2e`; chụp nhanh 3 vai trò máy tính + điện thoại; viết `docs/reports/GD5.md`; README đánh dấu GĐ5 xong; sau đó sang GĐ6 (6.1).
