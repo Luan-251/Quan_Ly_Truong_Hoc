@@ -1,3 +1,11 @@
+# QUY TẮC SỐ 1
+
+- Mỗi lần được gọi, làm liên tục hết việc này đến việc khác trong PROGRESS.md cho đến khi xong GĐ6.
+- KHÔNG kết thúc lượt trả lời sau một việc nhỏ hay sau một giai đoạn. KHÔNG hỏi "có muốn tiếp tục không".
+- Sau mỗi việc nhỏ: tick PROGRESS.md, ghi "Bước tiếp theo", commit + push, rồi làm việc kế tiếp ngay.
+- Chỉ dừng khi: xong GĐ6 (viết TONG_KET.md), hoặc gặp việc cần tôi (đăng nhập, trả phí, xóa dữ liệu không khôi phục được).
+- Không cần báo cáo chi tiết ra màn hình sau mỗi việc; báo cáo ghi trong docs/reports/.
+
 # Chỉ dẫn chạy tự động GĐ2 → GĐ6 (nguyên văn)
 
 Chế độ chạy tự động GĐ2 → GĐ6. Làm theo đúng quy trình sau, KHÔNG dừng lại chờ duyệt giữa các giai đoạn.
