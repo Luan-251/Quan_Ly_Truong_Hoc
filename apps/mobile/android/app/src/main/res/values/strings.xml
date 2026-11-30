@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sao Mai</string>
+    <string name="title_activity_main">Sao Mai</string>
+    <string name="package_name">vn.edu.saomai.truonghoc</string>
+    <string name="custom_url_scheme">vn.edu.saomai.truonghoc</string>
+</resources>
