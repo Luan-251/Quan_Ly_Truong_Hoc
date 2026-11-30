@@ -151,7 +151,7 @@ export function MessagesPage({ role }: { role: Role }) {
           />
         </Card>
       ) : (
-        <div className="grid gap-5 min-[1100px]:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[320px_minmax(0,1fr)]">
           <Card title="Hội thoại" className="self-start">
             <div className="flex flex-col gap-1">
               {list.map((t) => (

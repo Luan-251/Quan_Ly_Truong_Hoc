@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useCurrentUser } from '@/features/auth/store';
@@ -32,7 +33,9 @@ export function AppLayout() {
         />
         <main className="min-w-0 flex-1 px-4 pb-14 pt-5 nav:px-8 nav:pb-16 nav:pt-6">
           <div className="mx-auto flex max-w-page flex-col gap-5">
-            <Outlet />
+            <Suspense fallback={<p className="text-muted py-10 text-center text-sm">Đang tải…</p>}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

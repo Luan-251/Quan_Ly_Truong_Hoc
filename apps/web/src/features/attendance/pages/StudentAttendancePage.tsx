@@ -293,7 +293,7 @@ export function StudentAttendancePage() {
         </Card>
       ) : (
         <>
-          <div className="grid gap-5 sm:grid-cols-2 min-[1100px]:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 min-[1100px]:grid-cols-4">
             <StatCard
               icon="att"
               tone="green"
@@ -314,7 +314,7 @@ export function StudentAttendancePage() {
             />
             <StatCard icon="clock" tone="purple" label="Đi muộn" value={`${q.data.late} lần`} />
           </div>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <Card
               title={`Tháng ${Number(ym.slice(5))}/${ym.slice(0, 4)}`}
               actions={

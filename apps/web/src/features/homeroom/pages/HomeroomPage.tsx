@@ -129,7 +129,7 @@ export function HomeroomPage() {
           </>
         }
       />
-      <div className="grid gap-5 sm:grid-cols-2 min-[1100px]:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 min-[1100px]:grid-cols-4">
         <StatCard
           icon="users"
           tone="pri"
@@ -150,7 +150,7 @@ export function HomeroomPage() {
         />
         <StatCard icon="note" tone="amber" label="Đơn chờ duyệt" value={pending} />
       </div>
-      <div className="grid gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
         <Card title="Danh sách học sinh">
           <input
             className="input mb-3"

@@ -115,7 +115,7 @@ export function TeacherHomePage() {
   const homeroom = t.classes.find((c) => c.isHomeroom);
   return (
     <>
-      <div className="grid gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
         <PersonCard
           title="Thông tin giáo viên"
           name={t.fullName}
@@ -163,7 +163,7 @@ export function TeacherHomePage() {
         tiles={TILES}
         badges={{ 'lop-chu-nhiem': d.pendingLeaveRequests }}
       />
-      <div className="grid gap-5 md:grid-cols-2 min-[1100px]:grid-cols-[minmax(0,1.3fr)_320px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 min-[1100px]:grid-cols-[minmax(0,1.3fr)_320px_minmax(0,1fr)]">
         <ClassResultsCard semesters={d.semesters} />
         <Card title="Tiến độ giảng dạy">
           <Donut

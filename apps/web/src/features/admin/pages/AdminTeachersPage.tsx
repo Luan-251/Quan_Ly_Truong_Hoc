@@ -87,7 +87,7 @@ export function AdminTeachersPage() {
           </Button>
         }
       />
-      <div className="grid gap-5 sm:grid-cols-2 min-[1100px]:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 min-[1100px]:grid-cols-4">
         <StatCard icon="users" tone="pri" label="Giáo viên" value={rows.length} />
         <StatCard icon="layers" tone="purple" label="Tổ chuyên môn" value={departments} />
         <StatCard

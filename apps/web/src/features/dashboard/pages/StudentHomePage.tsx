@@ -127,7 +127,7 @@ export function StudentHomePage() {
 
   return (
     <>
-      <div className="grid gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
         <PersonCard
           title="Thông tin học sinh"
           name={s.fullName}
@@ -158,7 +158,7 @@ export function StudentHomePage() {
 
       <ShortcutTiles role="STUDENT" tiles={TILES} badges={{ 'nhac-nho': d.unreadReminders }} />
 
-      <div className="grid gap-5 md:grid-cols-2 min-[1100px]:grid-cols-[minmax(0,1.3fr)_320px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 min-[1100px]:grid-cols-[minmax(0,1.3fr)_320px_minmax(0,1fr)]">
         <ResultsCard />
         <Card title="Tiến độ năm học">
           <Donut

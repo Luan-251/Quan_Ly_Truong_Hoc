@@ -136,7 +136,7 @@ function ReportBody({ r }: { r: GradeReport }) {
     : r.semesterRows.map((x) => ({ label: x.subject.shortName, value: x.average }));
   return (
     <>
-      <div className="grid gap-5 sm:grid-cols-2 min-[1100px]:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 min-[1100px]:grid-cols-4">
         <StatCard
           icon="chart"
           tone="green"
@@ -169,7 +169,7 @@ function ReportBody({ r }: { r: GradeReport }) {
           {r.officialAfter && ` Kết quả chính thức công bố sau ${formatDateKey(r.officialAfter)}.`}
         </InfoBox>
       )}
-      <div className="grid gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
         <Card title="Điểm trung bình theo môn">
           <ScoreBars items={bars} />
         </Card>

@@ -76,7 +76,7 @@ export function ReminderComposer({ targets }: { targets: ReminderTarget[] }) {
   };
 
   return (
-    <div className="grid gap-5 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
       <Card title="Soạn nhắc nhở" className="self-start">
         <form
           className="grid gap-3 sm:grid-cols-2"

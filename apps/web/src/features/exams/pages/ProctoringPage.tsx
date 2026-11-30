@@ -46,7 +46,7 @@ export function ProctoringPage() {
         </Card>
       ) : (
         <>
-          <div className="grid gap-5 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
             <StatCard icon="exam" tone="amber" label="Buổi coi thi tuần này" value={thisWeek} />
             <StatCard icon="clock" tone="pri" label="Tổng buổi trong năm" value={rows.length} />
             <StatCard

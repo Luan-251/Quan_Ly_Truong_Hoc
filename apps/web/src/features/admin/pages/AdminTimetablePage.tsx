@@ -442,7 +442,7 @@ export function AdminTimetablePage() {
             : 'Bấm vào tiết để sửa, bấm ô trống để thêm buổi học / dạy bù.'}
         </span>
       </div>
-      <div className="grid gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
         <Card
           title={cls ? `Lớp ${cls.name} · GVCN ${cls.homeroomTeacher ?? '—'}` : 'Lớp'}
           actions={

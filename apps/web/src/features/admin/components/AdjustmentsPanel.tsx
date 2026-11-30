@@ -145,7 +145,7 @@ export function AdjustmentsPanel() {
 
   return (
     <>
-      <div className="grid gap-5 min-[1100px]:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-2">
         <Card title="Thiết lập điều chỉnh">
           <div className="grid gap-3 sm:grid-cols-2">
             <DatePicker label="1. Ngày áp dụng" value={f.date} onChange={(d) => set({ date: d })} />

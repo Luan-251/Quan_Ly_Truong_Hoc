@@ -15,6 +15,24 @@ export default defineConfig({
       '@school/shared': src('../../packages/shared/src/index.ts'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Tách thư viện ra gói riêng để trình duyệt lưu đệm và gói chính nhỏ hơn
+        manualChunks(id: string) {
+          const path = id.replaceAll('\\', '/');
+          if (!path.includes('/node_modules/')) return undefined;
+          const inPkg = (names: string[]) =>
+            names.some((n) => path.includes(`/node_modules/${n}/`));
+          if (inPkg(['react', 'react-dom', 'react-router', 'react-router-dom', 'scheduler']))
+            return 'react';
+          if (inPkg(['@tanstack/react-query', '@tanstack/query-core', 'axios'])) return 'data';
+          if (inPkg(['zod', 'react-hook-form', '@hookform/resolvers'])) return 'forms';
+          return 'vendor';
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     // Gọi /api/... sẽ được chuyển tới backend NestJS → không vướng CORS khi phát triển

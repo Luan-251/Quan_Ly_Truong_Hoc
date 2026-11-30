@@ -161,7 +161,7 @@ export function SurveysPage({ role }: { role: Role }) {
           <EmptyState icon="survey" title="Chưa có khảo sát nào" />
         </Card>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 min-[1100px]:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 min-[1100px]:grid-cols-3">
           {list.map((s) => {
             const state = s.answered ? 'done' : s.closed ? 'closed' : 'open';
             return (

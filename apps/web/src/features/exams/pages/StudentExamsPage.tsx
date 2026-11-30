@@ -89,7 +89,7 @@ export function StudentExamsPage() {
       ) : (
         <>
           {upcoming.length > 0 && (
-            <div className="grid gap-5 md:grid-cols-2 min-[1100px]:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 min-[1100px]:grid-cols-3">
               {upcoming.slice(0, 3).map((e) => (
                 <UpcomingCard key={e.id} e={e} />
               ))}

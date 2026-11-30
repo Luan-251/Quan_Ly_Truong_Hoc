@@ -22,9 +22,9 @@ export function StatCard({
   sub?: ReactNode;
 }) {
   return (
-    <section className="flex min-w-0 items-center gap-3.5 rounded-[10px] border border-line bg-card px-5 py-4">
+    <section className="flex min-w-0 items-center gap-2.5 rounded-[10px] border border-line bg-card px-3 py-3 sm:gap-3.5 sm:px-5 sm:py-4">
       <span
-        className="grid h-11 w-11 flex-none place-items-center rounded-[10px]"
+        className="grid h-9 w-9 flex-none sm:h-11 sm:w-11 place-items-center rounded-[10px]"
         style={{
           color: `var(--${tone})`,
           background: `color-mix(in srgb, var(--${tone}) 15%, transparent)`,
@@ -34,7 +34,11 @@ export function StatCard({
       </span>
       <div className="min-w-0">
         <div className="text-xs text-mut">{label}</div>
-        <div className={cn('num text-[26px] font-bold leading-tight', valueClassName)}>{value}</div>
+        <div
+          className={cn('num text-[22px] font-bold sm:text-[26px] leading-tight', valueClassName)}
+        >
+          {value}
+        </div>
         {sub && <div className="text-xs text-mut">{sub}</div>}
       </div>
     </section>

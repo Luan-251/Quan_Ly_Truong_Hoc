@@ -73,7 +73,7 @@ export function StudentRemindersPage() {
           <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />
         </Card>
       ) : (
-        <div className="grid gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
           <Card title="Danh sách">
             <Tabs
               value={filter}

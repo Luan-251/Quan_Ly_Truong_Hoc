@@ -78,7 +78,7 @@ export function AdminDashboardPage() {
           </Badge>
         }
       />
-      <div className="grid gap-5 sm:grid-cols-2 min-[1100px]:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 min-[1100px]:grid-cols-4">
         <StatCard
           icon="users"
           tone="pri"
@@ -102,7 +102,7 @@ export function AdminDashboardPage() {
         />
         <StatCard icon="att" tone="amber" label="Chuyên cần 7 ngày" value={pct(d.attendanceRate)} />
       </div>
-      <div className="grid gap-5 md:grid-cols-2 min-[1100px]:grid-cols-[minmax(0,1.3fr)_320px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 min-[1100px]:grid-cols-[minmax(0,1.3fr)_320px_minmax(0,1fr)]">
         <Card
           title="Điều chỉnh buổi học tuần này"
           actions={
@@ -190,7 +190,7 @@ export function AdminDashboardPage() {
           <div className="text-xs text-dim">7 ngày gần nhất · thang hiển thị 90–100%</div>
         </Card>
       </div>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Card title="Lối tắt">
           <div className="grid grid-cols-3 gap-3.5">
             {(

@@ -62,7 +62,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ### GĐ5 — Hoàn thiện
 
-- [ ] 5.1 Rà soát responsive (điện thoại / máy tính bảng / máy tính) tất cả trang
+- [x] 5.1 Rà soát responsive (điện thoại / máy tính bảng / máy tính) tất cả trang
 - [ ] 5.2 Kiểm tra trợ năng (nhãn, focus, tương phản, bàn phím) và sửa
 - [ ] 5.3 Playwright: cài đặt + e2e đăng nhập/đổi mật khẩu, học sinh xem TKB/điểm
 - [ ] 5.4 Playwright: e2e giáo viên nhập điểm, quản trị điều chỉnh lịch; chạy trong CI
@@ -108,13 +108,13 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (4.11) Khóa tài khoản thu hồi refresh token (đăng xuất ở lần làm mới token, tối đa 15 phút với access token hiện tại). Đặt lại mật khẩu sinh mật khẩu tạm ngẫu nhiên, hiện 1 lần, buộc đổi. Không cho tự khóa mình. Ma trận phân quyền chỉ xem (quyền cố định theo vai trò, kiểm tra ở backend).
 - (4.12) Trang Cấu hình không thêm bảng thiết lập mới: hiển thị thông tin hệ thống, nút theme, liên kết tới các trang thiết lập, và chỗ quản trị MỞ KHÓA bảng điểm đã nộp (theo yêu cầu "Muốn sửa cần đề nghị quản trị mở khóa").
 
+- (5.1) Gói JS chia theo trang (React.lazy) + tách vendor (react/data/forms); gói lớn nhất ~366 kB (react), hết cảnh báo 500 kB. Thẻ số liệu 2 cột trên điện thoại; lưới 1 cột dùng `grid-cols-1` để không bị nở quá khung; nút trạng thái điểm danh không xuống dòng (bảng cuộn ngang).
+
 ## Lỗi/việc còn tồn
 
-- (GĐ2) Gói JS web > 500 kB → chia nhỏ theo trang (React.lazy) ở GĐ5.
 - (3.10) Chưa có Ban cán sự lớp / Ghi chú GVCN (cần thêm bảng nếu muốn).
-- (GĐ3) Điện thoại: thẻ số liệu 1 cột hơi dài, trang điểm danh dài → tối ưu ở GĐ5.
 - (4.3) Seed: một số GV sinh tự động bị phân 6 lớp × môn 4 tiết = vượt định mức; có thể cân bằng lại dữ liệu mẫu.
 
 ## Bước tiếp theo
 
-5.1 — Rà soát responsive tất cả trang (điện thoại 390px / máy tính bảng 768px / máy tính): thẻ số liệu 1 cột quá dài, trang điểm danh dài; chia nhỏ gói JS bằng React.lazy trong `apps/web/src/app/router.tsx`.
+5.2 — Kiểm tra trợ năng: nhãn (aria-label) cho nút chỉ có icon, focus nhìn thấy được, tương phản màu chữ phụ (`text-mut`) ở theme Tối/Sáng, thao tác bàn phím với Modal/DatePicker/Tabs; sửa trong `apps/web/src/components/ui`.

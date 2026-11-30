@@ -53,7 +53,7 @@ export function AdminSettingsPage() {
   return (
     <>
       <PageHeader crumb={crumbOf('ADMIN', 'cau-hinh')} title="Cấu hình" />
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Card title="Thông tin hệ thống">
           {!y ? (
             <LoadingState />

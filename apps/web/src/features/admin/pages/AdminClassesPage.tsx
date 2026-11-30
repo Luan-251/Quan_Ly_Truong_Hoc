@@ -264,7 +264,7 @@ export function AdminClassesPage() {
               options={(['10', '11', '12'] as const).map((g) => ({ value: g, label: `Khối ${g}` }))}
             />
           </div>
-          <div className="grid gap-5 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
             <StatCard icon="layers" tone="pri" label={`Số lớp khối ${grade}`} value={list.length} />
             <StatCard icon="users" tone="green" label="Tổng học sinh" value={total} />
             <StatCard

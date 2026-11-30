@@ -161,7 +161,7 @@ export function ProfileView(p: ProfileViewProps) {
           </Button>
         }
       />
-      <div className="grid gap-5 min-[1100px]:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[320px_minmax(0,1fr)]">
         <Card className="flex flex-col items-center gap-3 self-start text-center">
           <Avatar name={p.name} color={p.avatarColor} size={112} />
           <div>

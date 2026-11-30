@@ -1,5 +1,5 @@
 import { ROLE_PATH_PREFIX, ROLES, type Role } from '@school/shared';
-import type { ReactElement } from 'react';
+import { lazy, type ReactElement } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
@@ -8,38 +8,134 @@ import { useCurrentUser } from '@/features/auth/store';
 import { HomePage } from '@/features/dashboard/pages/HomePage';
 import { ComingSoonPage } from '@/features/dashboard/pages/ComingSoonPage';
 import { NotFoundPage } from '@/features/dashboard/pages/NotFoundPage';
-import { StudentAttendancePage } from '@/features/attendance/pages/StudentAttendancePage';
-import { TeacherAttendancePage } from '@/features/attendance/pages/TeacherAttendancePage';
-import { ProctoringPage } from '@/features/exams/pages/ProctoringPage';
-import { StudentExamsPage } from '@/features/exams/pages/StudentExamsPage';
-import { StudentFeesPage } from '@/features/fees/pages/StudentFeesPage';
-import { HomeroomPage } from '@/features/homeroom/pages/HomeroomPage';
-import { MessagesPage } from '@/features/messages/pages/MessagesPage';
-import { NewsPage } from '@/features/news/pages/NewsPage';
-import { TeacherProfilePage } from '@/features/profile/pages/TeacherProfilePage';
-import { StudentProfilePage } from '@/features/profile/pages/StudentProfilePage';
-import { SendReminderPage } from '@/features/reminders/pages/SendReminderPage';
-import { StudentRemindersPage } from '@/features/reminders/pages/StudentRemindersPage';
-import { AdminTeachersPage } from '@/features/admin/pages/AdminTeachersPage';
-import { AdminClassesPage } from '@/features/admin/pages/AdminClassesPage';
-import { AdminTimetablePage } from '@/features/admin/pages/AdminTimetablePage';
-import { AdjustmentsPanel } from '@/features/admin/components/AdjustmentsPanel';
-import { AdminAuditLogPage } from '@/features/admin/pages/AdminAuditLogPage';
-import { AdminSettingsPage } from '@/features/admin/pages/AdminSettingsPage';
-import { AdminAccountsPage } from '@/features/admin/pages/AdminAccountsPage';
-import { AdminAnnouncementsPage } from '@/features/admin/pages/AdminAnnouncementsPage';
-import { AdminExamsPage } from '@/features/admin/pages/AdminExamsPage';
-import { AdminSchoolYearPage } from '@/features/admin/pages/AdminSchoolYearPage';
-import { AdminStudentsPage } from '@/features/admin/pages/AdminStudentsPage';
-import { ExcelActions } from '@/features/grades/components/ExcelActions';
-import { GradeEntryPage } from '@/features/grades/pages/GradeEntryPage';
-import { StudentResultsPage } from '@/features/grades/pages/StudentResultsPage';
-import { SurveysPage } from '@/features/surveys/pages/SurveysPage';
-import { TeacherSchedulePage } from '@/features/timetable/pages/TeacherSchedulePage';
-import { StudentTimetablePage } from '@/features/timetable/pages/StudentTimetablePage';
 import { GuestOnly, RequireAuth, RequireRole } from './guards';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
+
+// Tách gói theo trang: chỉ tải trang khi người dùng mở
+const StudentAttendancePage = lazy(() =>
+  import('@/features/attendance/pages/StudentAttendancePage').then((m) => ({
+    default: m.StudentAttendancePage,
+  })),
+);
+const TeacherAttendancePage = lazy(() =>
+  import('@/features/attendance/pages/TeacherAttendancePage').then((m) => ({
+    default: m.TeacherAttendancePage,
+  })),
+);
+const ProctoringPage = lazy(() =>
+  import('@/features/exams/pages/ProctoringPage').then((m) => ({ default: m.ProctoringPage })),
+);
+const StudentExamsPage = lazy(() =>
+  import('@/features/exams/pages/StudentExamsPage').then((m) => ({ default: m.StudentExamsPage })),
+);
+const StudentFeesPage = lazy(() =>
+  import('@/features/fees/pages/StudentFeesPage').then((m) => ({ default: m.StudentFeesPage })),
+);
+const HomeroomPage = lazy(() =>
+  import('@/features/homeroom/pages/HomeroomPage').then((m) => ({ default: m.HomeroomPage })),
+);
+const MessagesPage = lazy(() =>
+  import('@/features/messages/pages/MessagesPage').then((m) => ({ default: m.MessagesPage })),
+);
+const NewsPage = lazy(() =>
+  import('@/features/news/pages/NewsPage').then((m) => ({ default: m.NewsPage })),
+);
+const TeacherProfilePage = lazy(() =>
+  import('@/features/profile/pages/TeacherProfilePage').then((m) => ({
+    default: m.TeacherProfilePage,
+  })),
+);
+const StudentProfilePage = lazy(() =>
+  import('@/features/profile/pages/StudentProfilePage').then((m) => ({
+    default: m.StudentProfilePage,
+  })),
+);
+const SendReminderPage = lazy(() =>
+  import('@/features/reminders/pages/SendReminderPage').then((m) => ({
+    default: m.SendReminderPage,
+  })),
+);
+const StudentRemindersPage = lazy(() =>
+  import('@/features/reminders/pages/StudentRemindersPage').then((m) => ({
+    default: m.StudentRemindersPage,
+  })),
+);
+const AdminTeachersPage = lazy(() =>
+  import('@/features/admin/pages/AdminTeachersPage').then((m) => ({
+    default: m.AdminTeachersPage,
+  })),
+);
+const AdminClassesPage = lazy(() =>
+  import('@/features/admin/pages/AdminClassesPage').then((m) => ({ default: m.AdminClassesPage })),
+);
+const AdminTimetablePage = lazy(() =>
+  import('@/features/admin/pages/AdminTimetablePage').then((m) => ({
+    default: m.AdminTimetablePage,
+  })),
+);
+const AdjustmentsPanel = lazy(() =>
+  import('@/features/admin/components/AdjustmentsPanel').then((m) => ({
+    default: m.AdjustmentsPanel,
+  })),
+);
+const AdminAuditLogPage = lazy(() =>
+  import('@/features/admin/pages/AdminAuditLogPage').then((m) => ({
+    default: m.AdminAuditLogPage,
+  })),
+);
+const AdminSettingsPage = lazy(() =>
+  import('@/features/admin/pages/AdminSettingsPage').then((m) => ({
+    default: m.AdminSettingsPage,
+  })),
+);
+const AdminAccountsPage = lazy(() =>
+  import('@/features/admin/pages/AdminAccountsPage').then((m) => ({
+    default: m.AdminAccountsPage,
+  })),
+);
+const AdminAnnouncementsPage = lazy(() =>
+  import('@/features/admin/pages/AdminAnnouncementsPage').then((m) => ({
+    default: m.AdminAnnouncementsPage,
+  })),
+);
+const AdminExamsPage = lazy(() =>
+  import('@/features/admin/pages/AdminExamsPage').then((m) => ({ default: m.AdminExamsPage })),
+);
+const AdminSchoolYearPage = lazy(() =>
+  import('@/features/admin/pages/AdminSchoolYearPage').then((m) => ({
+    default: m.AdminSchoolYearPage,
+  })),
+);
+const AdminStudentsPage = lazy(() =>
+  import('@/features/admin/pages/AdminStudentsPage').then((m) => ({
+    default: m.AdminStudentsPage,
+  })),
+);
+const ExcelActions = lazy(() =>
+  import('@/features/grades/components/ExcelActions').then((m) => ({ default: m.ExcelActions })),
+);
+const GradeEntryPage = lazy(() =>
+  import('@/features/grades/pages/GradeEntryPage').then((m) => ({ default: m.GradeEntryPage })),
+);
+const StudentResultsPage = lazy(() =>
+  import('@/features/grades/pages/StudentResultsPage').then((m) => ({
+    default: m.StudentResultsPage,
+  })),
+);
+const SurveysPage = lazy(() =>
+  import('@/features/surveys/pages/SurveysPage').then((m) => ({ default: m.SurveysPage })),
+);
+const TeacherSchedulePage = lazy(() =>
+  import('@/features/timetable/pages/TeacherSchedulePage').then((m) => ({
+    default: m.TeacherSchedulePage,
+  })),
+);
+const StudentTimetablePage = lazy(() =>
+  import('@/features/timetable/pages/StudentTimetablePage').then((m) => ({
+    default: m.StudentTimetablePage,
+  })),
+);
 
 /** "/" → trang chủ theo vai trò (hoặc trang đăng nhập nếu chưa đăng nhập). */
 function RootRedirect() {

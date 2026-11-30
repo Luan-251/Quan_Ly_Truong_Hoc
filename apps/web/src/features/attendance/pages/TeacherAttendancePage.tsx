@@ -48,7 +48,7 @@ function StatusPicker({
     <div
       role="radiogroup"
       aria-label={`Trạng thái của ${name}`}
-      className="inline-flex flex-wrap gap-0.5 rounded-[7px] border border-line bg-card p-[3px]"
+      className="inline-flex flex-nowrap gap-0.5 whitespace-nowrap rounded-[7px] border border-line bg-card p-[3px]"
     >
       {OPTIONS.map((o) => {
         const on = o.value === value;
@@ -181,7 +181,7 @@ export function TeacherAttendancePage() {
         </Card>
       ) : (
         <>
-          <div className="grid gap-5 sm:grid-cols-2 min-[1100px]:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 min-[1100px]:grid-cols-4">
             <StatCard icon="check" tone="green" label="Có mặt" value={count('PRESENT')} />
             <StatCard icon="alert" tone="amber" label="Vắng có phép" value={count('EXCUSED')} />
             <StatCard icon="alert" tone="red" label="Vắng không phép" value={count('UNEXCUSED')} />

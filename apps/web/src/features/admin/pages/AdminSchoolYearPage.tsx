@@ -317,7 +317,7 @@ export function AdminSchoolYearPage({ adjustments }: { adjustments?: ReactNode }
         <LoadingState />
       ) : tab === 'hk' ? (
         <>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {y.semesters.map((s) => (
               <SemesterCard key={s.id} sem={s} />
             ))}

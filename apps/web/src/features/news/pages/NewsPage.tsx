@@ -68,7 +68,7 @@ export function NewsPage({ role }: { role: Role }) {
           <EmptyState icon="news" title="Chưa có tin trong chuyên mục này" />
         </Card>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 min-[1100px]:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 min-[1100px]:grid-cols-3">
           {(q.data ?? []).map((n, i) => {
             const c = COLOR[n.category] ?? 'pri';
             return (
