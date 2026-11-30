@@ -11,6 +11,8 @@ import {
   PageHeader,
   Tabs,
   toast,
+  FILL_GRID,
+  ScrollArea,
 } from '@/components/ui';
 import { crumbOf, menuPath } from '@/app/menu';
 import { errorMessage } from '@/lib/api-client';
@@ -73,8 +75,8 @@ export function StudentRemindersPage() {
           <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
-          <Card title="Danh sách">
+        <div className={cn(FILL_GRID, 'min-[1100px]:grid-cols-[minmax(0,1fr)_400px]')}>
+          <Card fill title="Danh sách">
             <Tabs
               value={filter}
               onChange={setFilter}
@@ -86,44 +88,46 @@ export function StudentRemindersPage() {
                 { value: 'NOTICE', label: 'Nhà trường' },
               ]}
             />
-            {list.length === 0 && <div className="py-4 text-mut">Không có nhắc nhở nào.</div>}
-            {list.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => open(r)}
-                className={cn(
-                  'flex w-full items-start gap-3 border-b border-line py-3 pl-2 text-left last:border-b-0 hover:bg-hov',
-                  r.id === current?.id && 'bg-[color-mix(in_srgb,var(--pri)_7%,transparent)]',
-                )}
-              >
-                <span
-                  className="grid h-[34px] w-[34px] flex-none place-items-center rounded-lg"
-                  style={{
-                    color: `var(--${TYPE_COLOR[r.type]})`,
-                    background: `color-mix(in srgb, var(--${TYPE_COLOR[r.type]}) 15%, transparent)`,
-                  }}
+            <ScrollArea fill>
+              {list.length === 0 && <div className="py-4 text-mut">Không có nhắc nhở nào.</div>}
+              {list.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => open(r)}
+                  className={cn(
+                    'flex w-full items-start gap-3 border-b border-line py-3 pl-2 text-left last:border-b-0 hover:bg-hov',
+                    r.id === current?.id && 'bg-[color-mix(in_srgb,var(--pri)_7%,transparent)]',
+                  )}
                 >
-                  <Icon name="bell" size={16} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className={cn('text-[13px]', !r.readAt && 'font-semibold')}>{r.title}</div>
-                  <div className="text-xs text-mut">
-                    {r.senderName} · {formatDateTime(r.createdAt)}
+                  <span
+                    className="grid h-[34px] w-[34px] flex-none place-items-center rounded-lg"
+                    style={{
+                      color: `var(--${TYPE_COLOR[r.type]})`,
+                      background: `color-mix(in srgb, var(--${TYPE_COLOR[r.type]}) 15%, transparent)`,
+                    }}
+                  >
+                    <Icon name="bell" size={16} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className={cn('text-[13px]', !r.readAt && 'font-semibold')}>{r.title}</div>
+                    <div className="text-xs text-mut">
+                      {r.senderName} · {formatDateTime(r.createdAt)}
+                    </div>
                   </div>
-                </div>
-                {!r.readAt && (
-                  <i
-                    className="mt-1.5 h-2 w-2 flex-none rounded-full bg-pri"
-                    aria-label="Chưa xem"
-                  />
-                )}
-              </button>
-            ))}
+                  {!r.readAt && (
+                    <i
+                      className="mt-1.5 h-2 w-2 flex-none rounded-full bg-pri"
+                      aria-label="Chưa xem"
+                    />
+                  )}
+                </button>
+              ))}
+            </ScrollArea>
           </Card>
           {current && (
-            <Card title="Chi tiết" className="self-start">
-              <div className="flex flex-col gap-3">
+            <Card fill title="Chi tiết">
+              <ScrollArea fill className="flex flex-col gap-3">
                 <div>
                   <Badge color={TYPE_COLOR[current.type]}>
                     {REMINDER_TYPE_LABELS[current.type]}
@@ -139,7 +143,7 @@ export function StudentRemindersPage() {
                     Trả lời qua Sổ liên lạc
                   </Button>
                 </div>
-              </div>
+              </ScrollArea>
             </Card>
           )}
         </div>

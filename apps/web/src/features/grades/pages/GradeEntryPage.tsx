@@ -220,6 +220,7 @@ export function GradeEntryPage({ excelActions }: GradeEntryPageProps) {
         </InfoBox>
       )}
       <Card
+        fill
         title={chosen ? `Bảng điểm ${chosen.className} · ${chosen.subject.name}` : 'Bảng điểm'}
         actions={
           !locked && (

@@ -21,6 +21,10 @@ interface TableProps<T> {
   className?: string;
   /** Mô tả bảng cho trình đọc màn hình */
   caption?: string;
+  /** Cột đầu (tên / mã) dính bên trái khi bảng cuộn ngang */
+  stickyFirst?: boolean;
+  /** Giới hạn chiều cao (VD 'max-h-72') cho bảng nằm trong thẻ không "fill"; bảng tự cuộn bên trong */
+  maxHeight?: string;
 }
 
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' };
@@ -35,9 +39,21 @@ export function Table<T>({
   empty,
   className,
   caption,
+  stickyFirst = true,
+  maxHeight,
 }: TableProps<T>) {
   return (
-    <div className={cn('overflow-x-auto', className)}>
+    /*
+     * Bảng là vùng cuộn: tiêu đề dính trên cùng, cuộn ngang khi rộng.
+     * Điện thoại: tối đa 70% chiều cao màn hình (để tiêu đề dính được). ≥ 768px: co theo thẻ cha (xem Card fill).
+     */
+    <div
+      className={cn(
+        'relative min-h-0 overflow-auto',
+        maxHeight ?? 'max-h-[70dvh] md:max-h-none',
+        className,
+      )}
+    >
       <table className="w-full border-collapse text-[13px]">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
@@ -47,7 +63,8 @@ export function Table<T>({
                 key={c.key}
                 scope="col"
                 className={cn(
-                  'whitespace-nowrap bg-card2 px-3 py-2.5 font-medium text-mut',
+                  'sticky top-0 z-[2] whitespace-nowrap bg-card2 px-3 py-2.5 font-medium text-mut',
+                  stickyFirst && i === 0 && 'left-0 z-[3]',
                   ALIGN[c.align ?? 'left'],
                   i === 0 && 'rounded-l-md',
                   i === columns.length - 1 && 'rounded-r-md',
@@ -82,6 +99,7 @@ export function Table<T>({
                     key={c.key}
                     className={cn(
                       'border-b border-line px-3 py-2.5 align-middle',
+                      stickyFirst && c === columns[0] && 'sticky left-0 z-[1] bg-card',
                       ALIGN[c.align ?? 'left'],
                       c.className,
                     )}

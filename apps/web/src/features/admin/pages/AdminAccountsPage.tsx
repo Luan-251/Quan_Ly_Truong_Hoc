@@ -15,6 +15,7 @@ import {
   Segmented,
   Select,
   Table,
+  Tabs,
   toast,
 } from '@/components/ui';
 import { crumbOf } from '@/app/menu';
@@ -58,6 +59,7 @@ export function AdminAccountsPage() {
   const [status, setStatus] = useState('');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
+  const [tab, setTab] = useState<'accounts' | 'matrix'>('accounts');
   const list = useQuery({
     queryKey: ['users', role, status, q, page],
     queryFn: () =>
@@ -101,177 +103,193 @@ export function AdminAccountsPage() {
   return (
     <>
       <PageHeader crumb={crumbOf('ADMIN', 'tai-khoan')} title="Tài khoản & phân quyền" />
-      <Card
-        title="Tài khoản"
-        actions={
-          data && (
-            <span className="text-xs text-mut">{data.total.toLocaleString('vi-VN')} tài khoản</span>
-          )
-        }
-      >
-        <div className="mb-3 flex flex-wrap items-center gap-2.5">
-          <Segmented
-            label="Vai trò"
-            value={role}
-            onChange={(v) => {
-              setRole(v);
-              setPage(1);
-            }}
-            options={[
-              { value: 'all', label: 'Tất cả' },
-              { value: 'STUDENT', label: 'Học sinh' },
-              { value: 'TEACHER', label: 'Giáo viên' },
-              { value: 'ADMIN', label: 'Quản trị' },
-            ]}
-          />
-          <Select
-            aria-label="Trạng thái"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(1);
-            }}
-            options={[
-              { value: '', label: 'Mọi trạng thái' },
-              { value: 'locked', label: 'Đã khóa' },
-              { value: 'pending', label: 'Chưa đổi mật khẩu lần đầu' },
-            ]}
-          />
-          <div className="relative min-w-[220px] flex-1">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-mut">
-              <Icon name="search" size={16} />
-            </span>
-            <input
-              className="input pl-9"
-              placeholder="Tìm theo mã đăng nhập hoặc họ tên..."
-              aria-label="Tìm tài khoản"
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
+      <Tabs
+        value={tab}
+        onChange={setTab}
+        items={[
+          { value: 'accounts', label: 'Tài khoản' },
+          { value: 'matrix', label: 'Phân quyền theo vai trò' },
+        ]}
+      />
+      {tab === 'accounts' && (
+        <Card
+          fill
+          title="Tài khoản"
+          actions={
+            data && (
+              <span className="text-xs text-mut">
+                {data.total.toLocaleString('vi-VN')} tài khoản
+              </span>
+            )
+          }
+        >
+          <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2.5">
+            <Segmented
+              label="Vai trò"
+              value={role}
+              onChange={(v) => {
+                setRole(v);
                 setPage(1);
               }}
-            />
-          </div>
-        </div>
-        {list.isLoading ? (
-          <LoadingState />
-        ) : list.isError ? (
-          <ErrorState message={errorMessage(list.error)} onRetry={() => void list.refetch()} />
-        ) : (
-          <>
-            <Table
-              caption="Danh sách tài khoản"
-              rows={data?.items ?? []}
-              rowKey={(u) => u.id}
-              columns={[
-                {
-                  key: 'u',
-                  header: 'Tài khoản',
-                  render: (u) => <span className="text-pri">{u.username}</span>,
-                },
-                { key: 'n', header: 'Họ tên', render: (u) => u.fullName },
-                { key: 'r', header: 'Vai trò', render: (u) => ROLE_LABELS[u.role] },
-                {
-                  key: 's',
-                  header: 'Trạng thái',
-                  render: (u) => (
-                    <span className="flex flex-wrap gap-1.5">
-                      <Badge color={u.isActive ? 'green' : 'red'}>
-                        {u.isActive ? 'Hoạt động' : 'Đã khóa'}
-                      </Badge>
-                      {u.mustChangePassword && <Badge color="amber">Chưa đổi MK</Badge>}
-                    </span>
-                  ),
-                },
-                {
-                  key: 'l',
-                  header: 'Đăng nhập gần nhất',
-                  render: (u) => (
-                    <span className="num text-xs">
-                      {u.lastLoginAt ? formatDateTime(u.lastLoginAt) : '—'}
-                    </span>
-                  ),
-                },
-                {
-                  key: 'a',
-                  header: '',
-                  align: 'right',
-                  render: (u) => (
-                    <span className="flex justify-end gap-2">
-                      <Button
-                        size="sm"
-                        icon="key"
-                        onClick={() => {
-                          if (window.confirm(`Đặt lại mật khẩu cho ${u.username}?`))
-                            doReset.mutate(u.id);
-                        }}
-                      >
-                        Đặt lại MK
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant={u.isActive ? 'danger' : 'default'}
-                        icon="lock"
-                        disabled={u.id === me?.id}
-                        onClick={() => lock.mutate({ id: u.id, locked: u.isActive })}
-                      >
-                        {u.isActive ? 'Khóa' : 'Mở khóa'}
-                      </Button>
-                    </span>
-                  ),
-                },
+              options={[
+                { value: 'all', label: 'Tất cả' },
+                { value: 'STUDENT', label: 'Học sinh' },
+                { value: 'TEACHER', label: 'Giáo viên' },
+                { value: 'ADMIN', label: 'Quản trị' },
               ]}
             />
-            <div className="mt-3 flex items-center justify-end gap-2.5 text-xs text-mut">
-              <Button
-                size="sm"
-                icon="left"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-                aria-label="Trang trước"
-              />
-              <span className="num">
-                Trang {page}/{pages}
+            <Select
+              aria-label="Trạng thái"
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage(1);
+              }}
+              options={[
+                { value: '', label: 'Mọi trạng thái' },
+                { value: 'locked', label: 'Đã khóa' },
+                { value: 'pending', label: 'Chưa đổi mật khẩu lần đầu' },
+              ]}
+            />
+            <div className="relative min-w-[220px] flex-1">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-mut">
+                <Icon name="search" size={16} />
               </span>
-              <Button
-                size="sm"
-                icon="right"
-                disabled={page >= pages}
-                onClick={() => setPage((p) => p + 1)}
-                aria-label="Trang sau"
+              <input
+                className="input pl-9"
+                placeholder="Tìm theo mã đăng nhập hoặc họ tên..."
+                aria-label="Tìm tài khoản"
+                value={q}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setPage(1);
+                }}
               />
             </div>
-          </>
-        )}
-      </Card>
-      <Card title="Phân quyền theo vai trò">
-        <Table
-          rows={MATRIX}
-          rowKey={(r) => r[0]}
-          columns={[
-            { key: 'f', header: 'Chức năng', render: (r) => r[0] },
-            ...(['Học sinh', 'Giáo viên', 'Quản trị'] as const).map((h, i) => ({
-              key: h,
-              header: h,
-              align: 'center' as const,
-              render: (r: (typeof MATRIX)[number]) =>
-                r[i + 1] ? (
-                  <span className="inline-flex text-green" aria-label="Có quyền">
-                    <Icon name="check" size={16} />
-                  </span>
-                ) : (
-                  <span className="text-dim" aria-label="Không có quyền">
-                    —
-                  </span>
-                ),
-            })),
-          ]}
-        />
-        <InfoBox className="mt-3" icon="shield">
-          Quyền được kiểm tra ở máy chủ cho từng yêu cầu (không chỉ ẩn nút ở giao diện). Học sinh
-          chỉ xem dữ liệu của mình; giáo viên chỉ thao tác lớp mình dạy.
-        </InfoBox>
-      </Card>
+          </div>
+          {list.isLoading ? (
+            <LoadingState />
+          ) : list.isError ? (
+            <ErrorState message={errorMessage(list.error)} onRetry={() => void list.refetch()} />
+          ) : (
+            <>
+              <Table
+                stickyFirst
+                caption="Danh sách tài khoản"
+                rows={data?.items ?? []}
+                rowKey={(u) => u.id}
+                columns={[
+                  {
+                    key: 'u',
+                    header: 'Tài khoản',
+                    render: (u) => <span className="text-pri">{u.username}</span>,
+                  },
+                  { key: 'n', header: 'Họ tên', render: (u) => u.fullName },
+                  { key: 'r', header: 'Vai trò', render: (u) => ROLE_LABELS[u.role] },
+                  {
+                    key: 's',
+                    header: 'Trạng thái',
+                    render: (u) => (
+                      <span className="flex flex-wrap gap-1.5">
+                        <Badge color={u.isActive ? 'green' : 'red'}>
+                          {u.isActive ? 'Hoạt động' : 'Đã khóa'}
+                        </Badge>
+                        {u.mustChangePassword && <Badge color="amber">Chưa đổi MK</Badge>}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'l',
+                    header: 'Đăng nhập gần nhất',
+                    render: (u) => (
+                      <span className="num text-xs">
+                        {u.lastLoginAt ? formatDateTime(u.lastLoginAt) : '—'}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'a',
+                    header: '',
+                    align: 'right',
+                    render: (u) => (
+                      <span className="flex justify-end gap-2">
+                        <Button
+                          size="sm"
+                          icon="key"
+                          onClick={() => {
+                            if (window.confirm(`Đặt lại mật khẩu cho ${u.username}?`))
+                              doReset.mutate(u.id);
+                          }}
+                        >
+                          Đặt lại MK
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant={u.isActive ? 'danger' : 'default'}
+                          icon="lock"
+                          disabled={u.id === me?.id}
+                          onClick={() => lock.mutate({ id: u.id, locked: u.isActive })}
+                        >
+                          {u.isActive ? 'Khóa' : 'Mở khóa'}
+                        </Button>
+                      </span>
+                    ),
+                  },
+                ]}
+              />
+              <div className="mt-3 flex shrink-0 items-center justify-end gap-2.5 text-xs text-mut">
+                <Button
+                  size="sm"
+                  icon="left"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                  aria-label="Trang trước"
+                />
+                <span className="num">
+                  Trang {page}/{pages}
+                </span>
+                <Button
+                  size="sm"
+                  icon="right"
+                  disabled={page >= pages}
+                  onClick={() => setPage((p) => p + 1)}
+                  aria-label="Trang sau"
+                />
+              </div>
+            </>
+          )}
+        </Card>
+      )}
+      {tab === 'matrix' && (
+        <Card title="Phân quyền theo vai trò">
+          <Table
+            rows={MATRIX}
+            rowKey={(r) => r[0]}
+            columns={[
+              { key: 'f', header: 'Chức năng', render: (r) => r[0] },
+              ...(['Học sinh', 'Giáo viên', 'Quản trị'] as const).map((h, i) => ({
+                key: h,
+                header: h,
+                align: 'center' as const,
+                render: (r: (typeof MATRIX)[number]) =>
+                  r[i + 1] ? (
+                    <span className="inline-flex text-green" aria-label="Có quyền">
+                      <Icon name="check" size={16} />
+                    </span>
+                  ) : (
+                    <span className="text-dim" aria-label="Không có quyền">
+                      —
+                    </span>
+                  ),
+              })),
+            ]}
+          />
+          <InfoBox className="mt-3" icon="shield">
+            Quyền được kiểm tra ở máy chủ cho từng yêu cầu (không chỉ ẩn nút ở giao diện). Học sinh
+            chỉ xem dữ liệu của mình; giáo viên chỉ thao tác lớp mình dạy.
+          </InfoBox>
+        </Card>
+      )}
       <Modal
         open={!!reset}
         title="Đã đặt lại mật khẩu"

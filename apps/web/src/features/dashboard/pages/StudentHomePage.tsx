@@ -180,6 +180,7 @@ export function StudentHomePage() {
         </Card>
         <Card title="Môn đang học">
           <Table
+            maxHeight="max-h-[70dvh] md:max-h-80"
             rows={d.subjects.slice(0, 7)}
             rowKey={(x) => x.subject.id}
             columns={[

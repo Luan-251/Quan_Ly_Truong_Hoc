@@ -192,6 +192,7 @@ export function AdminAnnouncementsPage() {
         <ReminderComposer targets={targets} />
       ) : (
         <Card
+          fill
           title="Tin tức"
           actions={
             <Button variant="primary" icon="plus" onClick={() => setEditing('new')}>

@@ -18,3 +18,4 @@ export * from './DatePicker';
 export * from './InfoBox';
 export * from './StatCard';
 export * from './Table';
+export * from './ScrollArea';

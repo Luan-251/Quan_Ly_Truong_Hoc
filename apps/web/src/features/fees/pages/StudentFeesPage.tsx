@@ -176,6 +176,7 @@ export function StudentFeesPage() {
             />
           </div>
           <Card
+            fill
             title="Các khoản thu"
             actions={
               <Button

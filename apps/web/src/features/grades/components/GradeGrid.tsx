@@ -37,7 +37,7 @@ export function GradeGrid({ rows, regularColumns, locked, onChange }: GradeGridP
   };
 
   return (
-    <div className="overflow-x-auto">
+    <div className="relative min-h-0 max-h-[70dvh] overflow-auto md:max-h-none">
       <table className="w-full border-collapse text-[13px]">
         <caption className="sr-only">Bảng nhập điểm</caption>
         <thead>
@@ -47,8 +47,10 @@ export function GradeGrid({ rows, regularColumns, locked, onChange }: GradeGridP
                 key={h}
                 scope="col"
                 className={cn(
-                  'whitespace-nowrap bg-card2 px-3 py-2.5 font-medium text-mut',
+                  'sticky top-0 z-[2] whitespace-nowrap bg-card2 px-3 py-2.5 font-medium text-mut',
                   i === 1 ? 'text-left' : 'text-center',
+                  i === 0 && 'left-0 z-[3] min-w-12',
+                  i === 1 && 'left-12 z-[3]',
                   i === 0 && 'rounded-l-md',
                   i === a.length - 1 && 'rounded-r-md',
                 )}
@@ -63,8 +65,10 @@ export function GradeGrid({ rows, regularColumns, locked, onChange }: GradeGridP
             const avg = rowAverage(r);
             return (
               <tr key={r.studentId}>
-                <td className="num border-b border-line px-3 py-2 text-center">{ri + 1}</td>
-                <td className="border-b border-line px-3 py-2">
+                <td className="num sticky left-0 z-[1] min-w-12 border-b border-line bg-card px-3 py-2 text-center">
+                  {ri + 1}
+                </td>
+                <td className="sticky left-12 z-[1] border-b border-line bg-card px-3 py-2">
                   <div className="flex min-w-[180px] items-center gap-2.5">
                     <Avatar name={r.fullName} color={r.avatarColor} size={28} />
                     <div>

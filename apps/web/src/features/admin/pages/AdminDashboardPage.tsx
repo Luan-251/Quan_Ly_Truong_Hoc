@@ -18,6 +18,7 @@ import {
   StatCard,
   toast,
   type BadgeColor,
+  ScrollArea,
 } from '@/components/ui';
 import { crumbOf, menuPath } from '@/app/menu';
 import { api, errorMessage } from '@/lib/api-client';
@@ -143,34 +144,36 @@ export function AdminDashboardPage() {
           title="Yêu cầu chờ xử lý"
           actions={<Badge color="amber">{d.pendingUpdates.length} mới</Badge>}
         >
-          {d.pendingUpdates.length === 0 && (
-            <div className="text-xs text-mut">Đã xử lý hết yêu cầu cập nhật hồ sơ.</div>
-          )}
-          {d.pendingUpdates.map((u) => (
-            <div key={u.id} className="border-b border-line py-3 last:border-b-0">
-              <div className="text-[13px]">
-                {u.userName} ({u.username}) · {u.field}
+          <ScrollArea className="md:max-h-80">
+            {d.pendingUpdates.length === 0 && (
+              <div className="text-xs text-mut">Đã xử lý hết yêu cầu cập nhật hồ sơ.</div>
+            )}
+            {d.pendingUpdates.map((u) => (
+              <div key={u.id} className="border-b border-line py-3 last:border-b-0">
+                <div className="text-[13px]">
+                  {u.userName} ({u.username}) · {u.field}
+                </div>
+                <div className="text-xs text-mut">{u.value}</div>
+                <div className="mt-2 flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    onClick={() => review.mutate({ id: u.id, approve: true })}
+                  >
+                    Duyệt
+                  </Button>
+                  <Button size="sm" onClick={() => review.mutate({ id: u.id, approve: false })}>
+                    Từ chối
+                  </Button>
+                </div>
               </div>
-              <div className="text-xs text-mut">{u.value}</div>
-              <div className="mt-2 flex gap-2">
-                <Button
-                  size="sm"
-                  variant="primary"
-                  onClick={() => review.mutate({ id: u.id, approve: true })}
-                >
-                  Duyệt
-                </Button>
-                <Button size="sm" onClick={() => review.mutate({ id: u.id, approve: false })}>
-                  Từ chối
-                </Button>
+            ))}
+            {d.pendingFees > 0 && (
+              <div className="mt-3 text-xs text-mut">
+                {d.pendingFees} khoản học phí đang chờ đối soát chuyển khoản.
               </div>
-            </div>
-          ))}
-          {d.pendingFees > 0 && (
-            <div className="mt-3 text-xs text-mut">
-              {d.pendingFees} khoản học phí đang chờ đối soát chuyển khoản.
-            </div>
-          )}
+            )}
+          </ScrollArea>
         </Card>
         <Card title="Chuyên cần theo khối">
           {d.attendanceByGrade.map((g) => (
@@ -224,21 +227,23 @@ export function AdminDashboardPage() {
             </Link>
           }
         >
-          {d.recentLogs.map((l) => (
-            <div
-              key={l.id}
-              className="flex items-start gap-3 border-b border-line py-2.5 last:border-b-0"
-            >
-              <span className="num w-[110px] flex-none text-xs text-mut">
-                {formatDateTime(l.createdAt)}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="text-[13px]">{l.label}</div>
-                <div className="truncate text-xs text-mut">{l.detail ?? l.action}</div>
+          <ScrollArea className="md:max-h-80">
+            {d.recentLogs.map((l) => (
+              <div
+                key={l.id}
+                className="flex items-start gap-3 border-b border-line py-2.5 last:border-b-0"
+              >
+                <span className="num w-[110px] flex-none text-xs text-mut">
+                  {formatDateTime(l.createdAt)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px]">{l.label}</div>
+                  <div className="truncate text-xs text-mut">{l.detail ?? l.action}</div>
+                </div>
+                <span className="text-xs text-dim">{l.username ?? 'hệ thống'}</span>
               </div>
-              <span className="text-xs text-dim">{l.username ?? 'hệ thống'}</span>
-            </div>
-          ))}
+            ))}
+          </ScrollArea>
         </Card>
       </div>
     </>

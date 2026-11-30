@@ -245,6 +245,7 @@ export function AdminExamsPage() {
         }
       />
       <Card
+        fill
         title="Lịch thi năm học"
         actions={<span className="text-xs text-mut">Bấm một dòng để sửa</span>}
       >

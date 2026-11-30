@@ -12,6 +12,7 @@ import {
   Modal,
   PageHeader,
   toast,
+  ScrollArea,
 } from '@/components/ui';
 import { crumbOf } from '@/app/menu';
 import { api, errorMessage } from '@/lib/api-client';
@@ -161,7 +162,10 @@ export function SurveysPage({ role }: { role: Role }) {
           <EmptyState icon="survey" title="Chưa có khảo sát nào" />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 min-[1100px]:grid-cols-3">
+        <ScrollArea
+          fill
+          className="grid grid-cols-1 content-start gap-5 md:grid-cols-2 min-[1100px]:grid-cols-3"
+        >
           {list.map((s) => {
             const state = s.answered ? 'done' : s.closed ? 'closed' : 'open';
             return (
@@ -202,7 +206,7 @@ export function SurveysPage({ role }: { role: Role }) {
               </Card>
             );
           })}
-        </div>
+        </ScrollArea>
       )}
       <SurveyModal survey={doing} onClose={() => setDoing(null)} />
     </>

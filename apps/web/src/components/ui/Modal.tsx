@@ -73,11 +73,11 @@ export function Modal({ open, title, onClose, children, footer, wide }: ModalPro
         aria-label={title}
         tabIndex={-1}
         className={cn(
-          'flex max-h-[88vh] w-full flex-col gap-4 overflow-auto rounded-xl border border-line2 bg-card p-5',
+          'flex max-h-[88dvh] w-full flex-col gap-4 overflow-hidden rounded-xl border border-line2 bg-card p-5',
           wide ? 'max-w-[760px]' : 'max-w-[560px]',
         )}
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2.5">
           <h3 className="m-0 flex-1 text-lg font-semibold">{title}</h3>
           <button
             type="button"
@@ -89,8 +89,11 @@ export function Modal({ open, title, onClose, children, footer, wide }: ModalPro
             <Icon name="x" size={15} />
           </button>
         </div>
-        {children}
-        {footer && <div className="flex flex-wrap justify-end gap-2.5">{footer}</div>}
+        {/* Thân hộp thoại tự cuộn; tiêu đề và nút ở chân đứng yên */}
+        <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
+          {children}
+        </div>
+        {footer && <div className="flex shrink-0 flex-wrap justify-end gap-2.5">{footer}</div>}
       </div>
     </div>,
     document.body,

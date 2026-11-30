@@ -79,10 +79,11 @@ export function AdminAuditLogPage() {
         }
       />
       <Card
+        fill
         title="Hoạt động"
         actions={list.data && <span className="text-xs text-mut">{list.data.total} dòng</span>}
       >
-        <div className="mb-3 flex flex-wrap items-center gap-2.5">
+        <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2.5">
           <Segmented
             label="Nhóm"
             value={cat}
@@ -163,7 +164,7 @@ export function AdminAuditLogPage() {
                 },
               ]}
             />
-            <div className="mt-3 flex items-center justify-end gap-2.5 text-xs text-mut">
+            <div className="mt-3 flex shrink-0 items-center justify-end gap-2.5 text-xs text-mut">
               <Button
                 size="sm"
                 icon="left"

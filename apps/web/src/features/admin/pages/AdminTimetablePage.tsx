@@ -26,6 +26,8 @@ import {
   Segmented,
   Select,
   toast,
+  FILL_GRID,
+  ScrollArea,
 } from '@/components/ui';
 import { crumbOf } from '@/app/menu';
 import { MonthNav, ViewModeSwitch, WeekNav } from '@/features/timetable/components/CalendarNav';
@@ -442,8 +444,9 @@ export function AdminTimetablePage() {
             : 'Bấm vào tiết để sửa, bấm ô trống để thêm buổi học / dạy bù.'}
         </span>
       </div>
-      <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
+      <div className={cn(FILL_GRID, 'min-[1100px]:grid-cols-[minmax(0,1fr)_400px]')}>
         <Card
+          fill
           title={cls ? `Lớp ${cls.name} · GVCN ${cls.homeroomTeacher ?? '—'}` : 'Lớp'}
           actions={
             !monthMode &&
@@ -454,22 +457,24 @@ export function AdminTimetablePage() {
             )
           }
         >
-          {q.isLoading || !q.data ? (
-            q.isError ? (
-              <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />
+          <ScrollArea fill>
+            {q.isLoading || !q.data ? (
+              q.isError ? (
+                <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />
+              ) : (
+                <LoadingState />
+              )
+            ) : monthMode ? (
+              <MonthCalendar days={q.data.days} lessons={q.data.lessons} onDayClick={setDayKey} />
             ) : (
-              <LoadingState />
-            )
-          ) : monthMode ? (
-            <MonthCalendar days={q.data.days} lessons={q.data.lessons} onDayClick={setDayKey} />
-          ) : (
-            <>
-              <EditorGrid data={q.data} weekStart={cal.weekStart} sel={sel} onPick={setSel} />
-              <TimetableLegend />
-            </>
-          )}
+              <>
+                <EditorGrid data={q.data} weekStart={cal.weekStart} sel={sel} onPick={setSel} />
+                <TimetableLegend />
+              </>
+            )}
+          </ScrollArea>
         </Card>
-        <div className="flex flex-col gap-5">
+        <ScrollArea className="flex flex-col gap-5">
           {!monthMode &&
             (sel && cls ? (
               <EditPanel
@@ -524,7 +529,7 @@ export function AdminTimetablePage() {
               </button>
             ))}
           </Card>
-        </div>
+        </ScrollArea>
       </div>
       <DayDetailModal
         day={day}

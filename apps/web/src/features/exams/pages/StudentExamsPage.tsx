@@ -95,7 +95,7 @@ export function StudentExamsPage() {
               ))}
             </div>
           )}
-          <Card title="Danh sách">
+          <Card fill title="Danh sách">
             <Tabs
               value={tab}
               onChange={setTab}

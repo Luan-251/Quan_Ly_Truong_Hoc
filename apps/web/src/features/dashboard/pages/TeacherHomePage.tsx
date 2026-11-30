@@ -181,6 +181,7 @@ export function TeacherHomePage() {
         </Card>
         <Card title="Lớp đang dạy">
           <Table
+            maxHeight="max-h-[70dvh] md:max-h-80"
             rows={d.classes}
             rowKey={(c) => c.id}
             columns={[

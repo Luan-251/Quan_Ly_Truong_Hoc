@@ -56,7 +56,7 @@ export function ProctoringPage() {
               value={rows.filter((r) => !r.done).length}
             />
           </div>
-          <Card title="Lịch phân công">
+          <Card fill title="Lịch phân công">
             <Table
               caption="Lịch phân công coi thi"
               rows={rows}

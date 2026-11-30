@@ -22,6 +22,7 @@ import {
   Table,
   Tabs,
   toast,
+  ScrollArea,
 } from '@/components/ui';
 import { crumbOf } from '@/app/menu';
 import { api, errorMessage } from '@/lib/api-client';
@@ -256,7 +257,7 @@ export function AdminClassesPage() {
       />
       {tab === 'lop' ? (
         <>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
             <Segmented
               label="Khối"
               value={grade}
@@ -284,8 +285,9 @@ export function AdminClassesPage() {
               />
             </Card>
           ) : (
-            <div
-              className="grid gap-4"
+            <ScrollArea
+              fill
+              className="grid content-start gap-4"
               style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}
             >
               {list.map((c) => (
@@ -313,11 +315,11 @@ export function AdminClassesPage() {
                   </div>
                 </button>
               ))}
-            </div>
+            </ScrollArea>
           )}
         </>
       ) : (
-        <Card title="Môn học" actions={<span className="text-xs text-mut">Bấm để sửa</span>}>
+        <Card fill title="Môn học" actions={<span className="text-xs text-mut">Bấm để sửa</span>}>
           {subjects.isLoading ? (
             <LoadingState />
           ) : (

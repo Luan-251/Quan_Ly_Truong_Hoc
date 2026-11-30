@@ -203,6 +203,8 @@ function ReportBody({ r }: { r: GradeReport }) {
         </Card>
       </div>
       <Card
+        fill
+        className="md:min-h-[200px]"
         title={isYear ? 'Bảng điểm cả năm' : 'Bảng điểm chi tiết'}
         actions={
           <span className="text-xs text-mut">

@@ -13,6 +13,8 @@ import {
   PageHeader,
   Select,
   toast,
+  FILL_GRID,
+  ScrollArea,
 } from '@/components/ui';
 import { crumbOf } from '@/app/menu';
 import { errorMessage } from '@/lib/api-client';
@@ -151,9 +153,9 @@ export function MessagesPage({ role }: { role: Role }) {
           />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[320px_minmax(0,1fr)]">
-          <Card title="Hội thoại" className="self-start">
-            <div className="flex flex-col gap-1">
+        <div className={cn(FILL_GRID, 'min-[1100px]:grid-cols-[320px_minmax(0,1fr)]')}>
+          <Card fill title="Hội thoại">
+            <ScrollArea fill className="flex flex-col gap-1">
               {list.map((t) => (
                 <button
                   key={t.contact.userId}
@@ -185,15 +187,16 @@ export function MessagesPage({ role }: { role: Role }) {
                   )}
                 </button>
               ))}
-            </div>
+            </ScrollArea>
           </Card>
           <Card
+            fill
             title={current?.name ?? 'Hội thoại'}
             actions={current && <Badge color="mut">{current.role}</Badge>}
           >
             <div
               ref={chatRef}
-              className="flex max-h-[420px] min-h-[200px] flex-col gap-2.5 overflow-auto px-0.5 py-1"
+              className="flex max-h-[420px] min-h-[200px] flex-col gap-2.5 overflow-auto px-0.5 py-1 md:max-h-none md:min-h-0 md:flex-1"
               aria-live="polite"
             >
               {thread.isLoading && <LoadingState />}
@@ -215,7 +218,7 @@ export function MessagesPage({ role }: { role: Role }) {
               ))}
             </div>
             <form
-              className="mt-3.5 flex gap-2.5"
+              className="mt-3.5 flex shrink-0 gap-2.5"
               onSubmit={(e) => {
                 e.preventDefault();
                 void submit();

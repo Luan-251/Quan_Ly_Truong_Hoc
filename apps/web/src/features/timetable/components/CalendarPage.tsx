@@ -1,6 +1,15 @@
+import { cn } from '@/lib/cn';
 import { schoolWeekNumber } from '@school/shared';
 import { useState } from 'react';
-import { Badge, Card, ErrorState, LoadingState, PageHeader } from '@/components/ui';
+import {
+  Badge,
+  Card,
+  ErrorState,
+  LoadingState,
+  PageHeader,
+  FILL_GRID,
+  ScrollArea,
+} from '@/components/ui';
 import { errorMessage } from '@/lib/api-client';
 import type { TimetableSource } from '../api';
 import { useCalendarState, useSchoolYear, useTimetableRange } from '../hooks';
@@ -90,8 +99,15 @@ export function CalendarPage(props: CalendarPageProps) {
           </>
         }
       />
-      <div className={monthMode ? 'grid gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_360px]' : ''}>
+      <div
+        className={
+          monthMode
+            ? cn(FILL_GRID, 'min-[1100px]:grid-cols-[minmax(0,1fr)_360px]')
+            : 'flex flex-col md:min-h-0 md:flex-1'
+        }
+      >
         <Card
+          fill
           title={
             monthMode
               ? `${props.noun} tháng ${cal.month}/${cal.year}`
@@ -107,17 +123,17 @@ export function CalendarPage(props: CalendarPageProps) {
             )
           }
         >
-          {body}
+          <ScrollArea fill>{body}</ScrollArea>
         </Card>
         {monthMode && data && (
-          <div className="flex flex-col gap-5">
+          <ScrollArea className="flex flex-col gap-5">
             <MonthSummary
               year={cal.year}
               month={cal.month}
               days={data.days}
               lessons={data.lessons}
             />
-          </div>
+          </ScrollArea>
         )}
       </div>
       <LessonDetailModal block={block} onClose={() => setBlock(null)} />

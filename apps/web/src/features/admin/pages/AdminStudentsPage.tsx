@@ -118,10 +118,11 @@ export function AdminStudentsPage() {
         />
       </div>
       <Card
+        fill
         title="Danh sách học sinh"
         actions={<span className="text-xs text-mut">Bấm vào một dòng để sửa</span>}
       >
-        <div className="mb-3 flex flex-wrap items-center gap-2.5">
+        <div className="mb-3 flex shrink-0 flex-wrap items-center gap-2.5">
           <Segmented
             label="Khối"
             value={grade}
@@ -161,6 +162,7 @@ export function AdminStudentsPage() {
           <ErrorState message={errorMessage(list.error)} onRetry={() => void list.refetch()} />
         ) : (
           <Table
+            stickyFirst
             caption="Danh sách học sinh"
             rows={rows}
             rowKey={(s) => s.id}

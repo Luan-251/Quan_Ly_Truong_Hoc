@@ -24,6 +24,7 @@ import {
   PageHeader,
   StatCard,
   toast,
+  ScrollArea,
 } from '@/components/ui';
 import { crumbOf, menuPath, normalize } from '@/app/menu';
 import { api, errorMessage } from '@/lib/api-client';
@@ -150,16 +151,16 @@ export function HomeroomPage() {
         />
         <StatCard icon="note" tone="amber" label="Đơn chờ duyệt" value={pending} />
       </div>
-      <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_400px]">
-        <Card title="Danh sách học sinh">
+      <div className="grid grid-cols-1 gap-5 md:min-h-0 md:flex-1 md:grid-rows-[minmax(0,2fr)_minmax(0,1fr)] min-[1100px]:grid-cols-[minmax(0,1fr)_400px] min-[1100px]:grid-rows-[minmax(0,1fr)]">
+        <Card fill title="Danh sách học sinh">
           <input
-            className="input mb-3"
+            className="input mb-3 shrink-0"
             placeholder="Tìm theo tên hoặc mã..."
             aria-label="Tìm học sinh"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <div className="overflow-x-auto">
+          <div className="relative min-h-0 max-h-[70dvh] overflow-auto md:max-h-none">
             <table className="w-full border-collapse text-[13px]">
               <caption className="sr-only">Danh sách học sinh lớp chủ nhiệm</caption>
               <thead>
@@ -170,8 +171,9 @@ export function HomeroomPage() {
                         key={i}
                         scope="col"
                         className={cn(
-                          'whitespace-nowrap bg-card2 px-3 py-2.5 text-left font-medium text-mut',
-                          i === 0 && 'rounded-l-md',
+                          'sticky top-0 z-[2] whitespace-nowrap bg-card2 px-3 py-2.5 text-left font-medium text-mut',
+                          i === 0 && 'left-0 z-[3] min-w-12 rounded-l-md',
+                          i === 1 && 'left-12 z-[3]',
                           i === a.length - 1 && 'rounded-r-md',
                         )}
                       >
@@ -184,8 +186,10 @@ export function HomeroomPage() {
               <tbody>
                 {list.map((s, i) => (
                   <tr key={s.studentId}>
-                    <td className="num border-b border-line px-3 py-2">{i + 1}</td>
-                    <td className="border-b border-line px-3 py-2">
+                    <td className="num sticky left-0 z-[1] min-w-12 border-b border-line bg-card px-3 py-2">
+                      {i + 1}
+                    </td>
+                    <td className="sticky left-12 z-[1] border-b border-line bg-card px-3 py-2">
                       <div className="flex min-w-[170px] items-center gap-2.5">
                         <Avatar name={s.fullName} color={s.avatarColor} size={28} />
                         <div>
@@ -238,76 +242,78 @@ export function HomeroomPage() {
             </table>
           </div>
         </Card>
-        <Card title="Đơn xin nghỉ" className="self-start">
-          {d.leaveRequests.length === 0 && <div className="py-4 text-mut">Chưa có đơn nào.</div>}
-          {d.leaveRequests.map((r) => (
-            <div
-              key={r.id}
-              className="flex items-start gap-3 border-b border-line py-3 last:border-b-0"
-            >
-              <span
-                className="grid h-[34px] w-[34px] flex-none place-items-center rounded-lg"
-                style={{
-                  color: `var(--${REQ_COLOR[r.status]})`,
-                  background: `color-mix(in srgb, var(--${REQ_COLOR[r.status]}) 15%, transparent)`,
-                }}
+        <Card fill title="Đơn xin nghỉ">
+          <ScrollArea fill>
+            {d.leaveRequests.length === 0 && <div className="py-4 text-mut">Chưa có đơn nào.</div>}
+            {d.leaveRequests.map((r) => (
+              <div
+                key={r.id}
+                className="flex items-start gap-3 border-b border-line py-3 last:border-b-0"
               >
-                <Icon name="note" size={16} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="text-[13px]">
-                  {r.studentName} · {formatDateKey(r.fromDate)}
-                  {r.toDate !== r.fromDate ? ` – ${formatDateKey(r.toDate)}` : ''}
-                </div>
-                <div className="text-xs text-mut">
-                  {r.session === 'MORNING'
-                    ? 'Buổi sáng'
-                    : r.session === 'AFTERNOON'
-                      ? 'Buổi chiều'
-                      : 'Cả ngày'}{' '}
-                  · {r.reason}
-                  {r.submittedBy ? ` · ${r.submittedBy}` : ''}
-                </div>
-                {r.status === 'PENDING' && (
-                  <div className="mt-2 flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      loading={review.isPending}
-                      onClick={() =>
-                        review.mutate(
-                          { id: r.id, approve: true },
-                          {
-                            onSuccess: () => toast('Đã duyệt đơn, học sinh nhận được thông báo'),
-                            onError: (e) => toast(errorMessage(e), 'error'),
-                          },
-                        )
-                      }
-                    >
-                      Duyệt
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        review.mutate(
-                          { id: r.id, approve: false },
-                          {
-                            onSuccess: () => toast('Đã từ chối đơn', 'warning'),
-                            onError: (e) => toast(errorMessage(e), 'error'),
-                          },
-                        )
-                      }
-                    >
-                      Từ chối
-                    </Button>
+                <span
+                  className="grid h-[34px] w-[34px] flex-none place-items-center rounded-lg"
+                  style={{
+                    color: `var(--${REQ_COLOR[r.status]})`,
+                    background: `color-mix(in srgb, var(--${REQ_COLOR[r.status]}) 15%, transparent)`,
+                  }}
+                >
+                  <Icon name="note" size={16} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px]">
+                    {r.studentName} · {formatDateKey(r.fromDate)}
+                    {r.toDate !== r.fromDate ? ` – ${formatDateKey(r.toDate)}` : ''}
                   </div>
+                  <div className="text-xs text-mut">
+                    {r.session === 'MORNING'
+                      ? 'Buổi sáng'
+                      : r.session === 'AFTERNOON'
+                        ? 'Buổi chiều'
+                        : 'Cả ngày'}{' '}
+                    · {r.reason}
+                    {r.submittedBy ? ` · ${r.submittedBy}` : ''}
+                  </div>
+                  {r.status === 'PENDING' && (
+                    <div className="mt-2 flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        loading={review.isPending}
+                        onClick={() =>
+                          review.mutate(
+                            { id: r.id, approve: true },
+                            {
+                              onSuccess: () => toast('Đã duyệt đơn, học sinh nhận được thông báo'),
+                              onError: (e) => toast(errorMessage(e), 'error'),
+                            },
+                          )
+                        }
+                      >
+                        Duyệt
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          review.mutate(
+                            { id: r.id, approve: false },
+                            {
+                              onSuccess: () => toast('Đã từ chối đơn', 'warning'),
+                              onError: (e) => toast(errorMessage(e), 'error'),
+                            },
+                          )
+                        }
+                      >
+                        Từ chối
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                {r.status !== 'PENDING' && (
+                  <Badge color={REQ_COLOR[r.status]}>{REQUEST_STATUS_LABELS[r.status]}</Badge>
                 )}
               </div>
-              {r.status !== 'PENDING' && (
-                <Badge color={REQ_COLOR[r.status]}>{REQUEST_STATUS_LABELS[r.status]}</Badge>
-              )}
-            </div>
-          ))}
+            ))}
+          </ScrollArea>
         </Card>
       </div>
       <Modal

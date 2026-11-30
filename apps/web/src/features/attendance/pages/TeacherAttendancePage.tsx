@@ -188,6 +188,7 @@ export function TeacherAttendancePage() {
             <StatCard icon="clock" tone="purple" label="Đi muộn" value={count('LATE')} />
           </div>
           <Card
+            fill
             title={`Danh sách lớp ${cls.name} · ${rows.length} học sinh`}
             actions={
               <div className="flex flex-wrap items-center gap-2.5">
@@ -211,7 +212,7 @@ export function TeacherAttendancePage() {
             ) : q.isError ? (
               <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />
             ) : (
-              <div className="overflow-x-auto">
+              <div className="relative min-h-0 max-h-[70dvh] overflow-auto md:max-h-none">
                 <table className="w-full border-collapse text-[13px]">
                   <caption className="sr-only">Danh sách điểm danh</caption>
                   <thead>
@@ -221,8 +222,9 @@ export function TeacherAttendancePage() {
                           key={h}
                           scope="col"
                           className={cn(
-                            'whitespace-nowrap bg-card2 px-3 py-2.5 text-left font-medium text-mut',
-                            i === 0 && 'rounded-l-md text-center',
+                            'sticky top-0 z-[2] whitespace-nowrap bg-card2 px-3 py-2.5 text-left font-medium text-mut',
+                            i === 0 && 'left-0 z-[3] min-w-12 rounded-l-md text-center',
+                            i === 1 && 'left-12 z-[3]',
                             i === a.length - 1 && 'rounded-r-md',
                           )}
                         >
@@ -234,8 +236,10 @@ export function TeacherAttendancePage() {
                   <tbody>
                     {rows.map((r, i) => (
                       <tr key={r.studentId}>
-                        <td className="num border-b border-line px-3 py-2 text-center">{i + 1}</td>
-                        <td className="border-b border-line px-3 py-2">
+                        <td className="num sticky left-0 z-[1] min-w-12 border-b border-line bg-card px-3 py-2 text-center">
+                          {i + 1}
+                        </td>
+                        <td className="sticky left-12 z-[1] border-b border-line bg-card px-3 py-2">
                           <div className="flex min-w-[180px] items-center gap-2.5">
                             <Avatar name={r.fullName} color={r.avatarColor} size={28} />
                             <div>

@@ -104,10 +104,11 @@ export function AdminTeachersPage() {
         />
       </div>
       <Card
+        fill
         title="Danh sách giáo viên"
         actions={<span className="text-xs text-mut">Bấm để sửa phân công</span>}
       >
-        <div className="relative mb-3">
+        <div className="relative mb-3 shrink-0">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-mut">
             <Icon name="search" size={16} />
           </span>
