@@ -64,7 +64,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 - [x] 5.1 Rà soát responsive (điện thoại / máy tính bảng / máy tính) tất cả trang
 - [x] 5.2 Kiểm tra trợ năng (nhãn, focus, tương phản, bàn phím) và sửa
-- [ ] 5.3 Playwright: cài đặt + e2e đăng nhập/đổi mật khẩu, học sinh xem TKB/điểm
+- [x] 5.3 Playwright: cài đặt + e2e đăng nhập/đổi mật khẩu, học sinh xem TKB/điểm
 - [ ] 5.4 Playwright: e2e giáo viên nhập điểm, quản trị điều chỉnh lịch; chạy trong CI
 - [ ] 5.5 Tài liệu: README, docs/api.md, architecture.md, database.md cập nhật
 - [ ] 5.6 Kiểm tra cuối GĐ5, báo cáo `docs/reports/GD5.md`
@@ -110,6 +110,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 - (5.1) Gói JS chia theo trang (React.lazy) + tách vendor (react/data/forms); gói lớn nhất ~366 kB (react), hết cảnh báo 500 kB. Thẻ số liệu 2 cột trên điện thoại; lưới 1 cột dùng `grid-cols-1` để không bị nở quá khung; nút trạng thái điểm danh không xuống dòng (bảng cuộn ngang).
 - (5.2) Thêm biến `--pri-btn` (#1a6ee0) cho nền nút/chip chính để chữ trắng đạt tương phản ≥4.5; theme Sáng đậm lại các màu chữ phụ/xanh/vàng/đỏ/cyan để ≥4.5 trên nền thẻ. Modal: bẫy Tab, Esc, trả focus; có liên kết "Bỏ qua tới nội dung chính"; ô tìm kiếm trên thanh trên có viền focus.
+- (5.3) e2e nằm ở thư mục gốc `e2e/` + `playwright.config.ts`; globalSetup chạy `pnpm db:seed` để về dữ liệu mẫu (E2E_SKIP_SEED=1 để bỏ qua); chạy tuần tự 1 worker; API chạy với LOGIN_RATE_LIMIT=1000 chỉ trong e2e; các test sau dùng mật khẩu mới của HS2025113 do auth.spec.ts đặt (thứ tự file theo tên).
 
 ## Lỗi/việc còn tồn
 
@@ -118,4 +119,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-5.3 — Playwright: dùng `@playwright/test` đã cài; tạo `playwright.config.ts` ở gốc (webServer chạy api+web, baseURL 5173), thư mục `e2e/`, test đăng nhập + đổi mật khẩu lần đầu (HS2025113) và học sinh xem TKB/điểm; thêm script `pnpm e2e`.
+5.4 — Playwright e2e: giáo viên GV0412 nhập điểm (lưu nháp, nộp & khóa), quản trị admin.phuc điều chỉnh lịch (e2e/teacher.spec.ts, e2e/admin.spec.ts); thêm job e2e vào .github/workflows/ci.yml (Postgres service + migrate + seed + cài chromium).
