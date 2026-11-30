@@ -24,6 +24,12 @@ export function AppLayout() {
   if (!user) return null; // RequireAuth đã chặn trước, dòng này chỉ để TypeScript yên tâm
   return (
     <div className="min-h-full">
+      <a
+        href="#noi-dung"
+        className="sr-only z-[100] rounded-md bg-pri-btn px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        Bỏ qua tới nội dung chính
+      </a>
       <Topbar user={user} onToggleMenu={() => setSideOpen((v) => !v)} />
       <div className="flex min-h-[calc(100dvh-60px)]">
         <Sidebar
@@ -31,9 +37,13 @@ export function AppLayout() {
           open={sideOpen}
           onNavigate={() => !isDesktop() && setSideOpen(false)}
         />
-        <main className="min-w-0 flex-1 px-4 pb-14 pt-5 nav:px-8 nav:pb-16 nav:pt-6">
+        <main
+          id="noi-dung"
+          tabIndex={-1}
+          className="outline-none min-w-0 flex-1 px-4 pb-14 pt-5 nav:px-8 nav:pb-16 nav:pt-6"
+        >
           <div className="mx-auto flex max-w-page flex-col gap-5">
-            <Suspense fallback={<p className="text-muted py-10 text-center text-sm">Đang tải…</p>}>
+            <Suspense fallback={<p className="text-mut py-10 text-center text-sm">Đang tải…</p>}>
               <Outlet />
             </Suspense>
           </div>

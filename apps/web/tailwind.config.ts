@@ -19,6 +19,7 @@ export default {
         line: v('line'),
         line2: v('line2'),
         pri: v('pri'),
+        'pri-btn': v('pri-btn'),
         txt: v('txt'),
         mut: v('mut'),
         dim: v('dim'),

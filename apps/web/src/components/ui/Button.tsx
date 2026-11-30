@@ -14,7 +14,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANTS: Record<Variant, string> = {
   default: 'border-line2 bg-transparent text-txt hover:bg-hov',
-  primary: 'border-pri bg-pri text-white hover:brightness-110',
+  primary: 'border-pri-btn bg-pri-btn text-white hover:brightness-110',
   danger: 'border-red bg-transparent text-red hover:bg-hov',
   ghost: 'border-transparent bg-transparent text-mut hover:bg-hov hover:text-txt',
 };

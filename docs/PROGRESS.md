@@ -63,7 +63,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 ### GĐ5 — Hoàn thiện
 
 - [x] 5.1 Rà soát responsive (điện thoại / máy tính bảng / máy tính) tất cả trang
-- [ ] 5.2 Kiểm tra trợ năng (nhãn, focus, tương phản, bàn phím) và sửa
+- [x] 5.2 Kiểm tra trợ năng (nhãn, focus, tương phản, bàn phím) và sửa
 - [ ] 5.3 Playwright: cài đặt + e2e đăng nhập/đổi mật khẩu, học sinh xem TKB/điểm
 - [ ] 5.4 Playwright: e2e giáo viên nhập điểm, quản trị điều chỉnh lịch; chạy trong CI
 - [ ] 5.5 Tài liệu: README, docs/api.md, architecture.md, database.md cập nhật
@@ -109,6 +109,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (4.12) Trang Cấu hình không thêm bảng thiết lập mới: hiển thị thông tin hệ thống, nút theme, liên kết tới các trang thiết lập, và chỗ quản trị MỞ KHÓA bảng điểm đã nộp (theo yêu cầu "Muốn sửa cần đề nghị quản trị mở khóa").
 
 - (5.1) Gói JS chia theo trang (React.lazy) + tách vendor (react/data/forms); gói lớn nhất ~366 kB (react), hết cảnh báo 500 kB. Thẻ số liệu 2 cột trên điện thoại; lưới 1 cột dùng `grid-cols-1` để không bị nở quá khung; nút trạng thái điểm danh không xuống dòng (bảng cuộn ngang).
+- (5.2) Thêm biến `--pri-btn` (#1a6ee0) cho nền nút/chip chính để chữ trắng đạt tương phản ≥4.5; theme Sáng đậm lại các màu chữ phụ/xanh/vàng/đỏ/cyan để ≥4.5 trên nền thẻ. Modal: bẫy Tab, Esc, trả focus; có liên kết "Bỏ qua tới nội dung chính"; ô tìm kiếm trên thanh trên có viền focus.
 
 ## Lỗi/việc còn tồn
 
@@ -117,4 +118,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-5.2 — Kiểm tra trợ năng: nhãn (aria-label) cho nút chỉ có icon, focus nhìn thấy được, tương phản màu chữ phụ (`text-mut`) ở theme Tối/Sáng, thao tác bàn phím với Modal/DatePicker/Tabs; sửa trong `apps/web/src/components/ui`.
+5.3 — Playwright: dùng `@playwright/test` đã cài; tạo `playwright.config.ts` ở gốc (webServer chạy api+web, baseURL 5173), thư mục `e2e/`, test đăng nhập + đổi mật khẩu lần đầu (HS2025113) và học sinh xem TKB/điểm; thêm script `pnpm e2e`.

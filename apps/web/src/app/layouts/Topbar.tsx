@@ -64,7 +64,7 @@ export function Topbar({ user, onToggleMenu }: TopbarProps) {
       </button>
 
       <Link to={menuPath(role, 'home')} className="flex items-center gap-2.5 text-txt no-underline">
-        <span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-pri text-white">
+        <span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-pri-btn text-white">
           <Icon name="school" size={20} />
         </span>
         <span className="hidden sm:block">
@@ -75,7 +75,7 @@ export function Topbar({ user, onToggleMenu }: TopbarProps) {
 
       {/* Tìm chức năng (ẩn trên màn hình nhỏ) */}
       <div ref={searchRef} className="relative hidden max-w-[360px] flex-1 nav:block">
-        <div className="flex items-center gap-2 rounded-full border border-line2 px-3.5 py-[7px] text-mut">
+        <div className="flex items-center gap-2 rounded-full border border-line2 focus-within:border-pri focus-within:ring-1 focus-within:ring-pri px-3.5 py-[7px] text-mut">
           <Icon name="search" size={16} />
           <input
             value={q}

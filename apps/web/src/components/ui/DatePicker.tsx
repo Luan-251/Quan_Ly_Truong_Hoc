@@ -185,7 +185,7 @@ export function DatePicker({
                     'num relative h-[34px] rounded-[7px] text-[13px] hover:bg-hov',
                     isoDayOfWeek(k) === 7 && 'text-[#ff8a8d]',
                     k === today && 'shadow-[inset_0_0_0_1px_var(--pri)]',
-                    k === value && 'bg-pri text-white hover:bg-pri',
+                    k === value && 'bg-pri-btn text-white hover:bg-pri',
                   )}
                 >
                   {Number(k.slice(8))}

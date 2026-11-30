@@ -27,7 +27,7 @@ export function ThemeSwitch() {
             onClick={() => setTheme(o.value)}
             className={cn(
               'flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-medium',
-              on ? 'bg-pri text-white' : 'text-mut hover:text-txt',
+              on ? 'bg-pri-btn text-white' : 'text-mut hover:text-txt',
             )}
           >
             <Icon name={o.icon} size={14} />

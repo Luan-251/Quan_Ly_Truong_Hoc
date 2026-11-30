@@ -20,16 +20,45 @@ interface ModalProps {
 export function Modal({ open, title, onClose, children, footer, wide }: ModalProps) {
   const ref = useRef<HTMLDivElement>(null);
 
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  // Chỉ chạy khi mở/đóng (không giành lại focus mỗi lần cha render lại)
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const opener = document.activeElement as HTMLElement | null;
+    const focusables = () =>
+      Array.from(
+        ref.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      );
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return closeRef.current();
+      if (e.key !== 'Tab') return;
+      // Giữ focus trong hộp thoại
+      const els = focusables();
+      if (els.length === 0) return;
+      const first = els[0]!;
+      const last = els[els.length - 1]!;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     document.addEventListener('keydown', onKey);
     const first = ref.current?.querySelector<HTMLElement>(
       'input, select, textarea, button:not([data-close])',
     );
-    first?.focus();
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    (first ?? ref.current)?.focus();
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      opener?.focus?.(); // trả focus về nút đã mở hộp thoại
+    };
+  }, [open]);
 
   if (!open) return null;
   return createPortal(
@@ -42,6 +71,7 @@ export function Modal({ open, title, onClose, children, footer, wide }: ModalPro
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        tabIndex={-1}
         className={cn(
           'flex max-h-[88vh] w-full flex-col gap-4 overflow-auto rounded-xl border border-line2 bg-card p-5',
           wide ? 'max-w-[760px]' : 'max-w-[560px]',

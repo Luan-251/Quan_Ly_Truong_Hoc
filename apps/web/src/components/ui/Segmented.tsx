@@ -40,7 +40,7 @@ export function Segmented<T extends string>({
             className={cn(
               'rounded-[5px] px-3 py-1.5 text-[13px] font-semibold transition',
               fullWidth && 'flex-1',
-              on ? 'bg-pri text-white' : 'text-mut hover:text-txt',
+              on ? 'bg-pri-btn text-white' : 'text-mut hover:text-txt',
             )}
           >
             {o.label}
