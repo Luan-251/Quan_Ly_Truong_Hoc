@@ -1,0 +1,24 @@
+{
+  "name": "@school/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App Android/iOS (Capacitor) bọc giao diện web apps/web",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "sync": "pnpm build:web && cap sync",
+    "android": "pnpm sync && cap open android",
+    "ios": "pnpm sync && cap open ios",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "typescript": "5.9.3"
+  }
+}

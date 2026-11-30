@@ -71,7 +71,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ### GĐ6 — App di động (Capacitor)
 
-- [ ] 6.1 apps/mobile: capacitor.config.ts, scripts sao chép build web, cấu hình API URL
+- [x] 6.1 apps/mobile: capacitor.config.ts, scripts sao chép build web, cấu hình API URL
 - [ ] 6.2 Thêm nền tảng Android/iOS, kiểm tra không dùng API chỉ có trên máy tính (tải file, lưu file)
 - [ ] 6.3 Hướng dẫn build Android/iOS (docs/mobile.md), thử build nếu máy có SDK
 - [ ] 6.4 Kiểm tra cuối GĐ6, báo cáo `docs/reports/GD6.md`, `docs/reports/TONG_KET.md`
@@ -112,6 +112,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - (5.2) Thêm biến `--pri-btn` (#1a6ee0) cho nền nút/chip chính để chữ trắng đạt tương phản ≥4.5; theme Sáng đậm lại các màu chữ phụ/xanh/vàng/đỏ/cyan để ≥4.5 trên nền thẻ. Modal: bẫy Tab, Esc, trả focus; có liên kết "Bỏ qua tới nội dung chính"; ô tìm kiếm trên thanh trên có viền focus.
 - (5.3) e2e nằm ở thư mục gốc `e2e/` + `playwright.config.ts`; globalSetup chạy `pnpm db:seed` để về dữ liệu mẫu (E2E_SKIP_SEED=1 để bỏ qua); chạy tuần tự 1 worker; API chạy với LOGIN_RATE_LIMIT=1000 chỉ trong e2e; các test sau dùng mật khẩu mới của HS2025113 do auth.spec.ts đặt (thứ tự file theo tên).
 - (5.4) Job e2e trong CI dùng Postgres service + `cp .env.example .env` (biến DATABASE_URL/JWT_ACCESS_SECRET của job được ưu tiên); tải báo cáo khi lỗi. Mỗi vai trò đổi mật khẩu lần đầu ngay trong test (reseed đầu mỗi lần chạy).
+- (6.1) Capacitor 8.6.3 (gói mới, không nâng major của gói cũ). `androidScheme: https` → origin `https://localhost` (Android) / `capacitor://localhost` (iOS) phải thêm vào CORS_ORIGINS. Build web cho app bắt buộc đặt `VITE_API_URL` tuyệt đối kết thúc bằng `/api` (script `build-web.mjs` kiểm tra), nên app không dùng proxy Vite. appId `vn.edu.saomai.truonghoc`.
 
 ## Lỗi/việc còn tồn
 
@@ -120,4 +121,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-6.1 — Tạo `apps/mobile` (package.json, `capacitor.config.ts`, script sao chép `apps/web/dist` vào `www`), cấu hình URL API (biến `VITE_API_URL`, app gọi API tuyệt đối thay cho proxy `/api`); thêm CORS cho origin Capacitor (`capacitor://localhost`, `http://localhost`).
+6.2 — Trong `apps/mobile`: `pnpm exec cap add android` và `cap add ios` (iOS chỉ sinh thư mục, build cần macOS); rà `apps/web/src` tìm API chỉ có trên máy tính — tải file (Excel/CSV: `URL.createObjectURL` + thẻ `<a download>`), `window.confirm`, `window.print`; thay bằng Filesystem + Share của Capacitor khi chạy trong app (kiểm tra `Capacitor.isNativePlatform()`).

@@ -14,6 +14,9 @@ export default tseslint.config(
       '**/coverage/**',
       'docs/prototype/**',
       'apps/api/prisma/migrations/**',
+      'apps/mobile/www/**',
+      'apps/mobile/android/**',
+      'apps/mobile/ios/**',
       '**/playwright-report/**',
     ],
   },
@@ -30,7 +33,13 @@ export default tseslint.config(
   },
   // Backend (NestJS) + script Node
   {
-    files: ['apps/api/**/*.ts', 'packages/shared/**/*.ts', '*.mjs', '.husky/*.mjs'],
+    files: [
+      'apps/api/**/*.ts',
+      'packages/shared/**/*.ts',
+      '*.mjs',
+      '.husky/*.mjs',
+      'apps/mobile/scripts/*.mjs',
+    ],
     languageOptions: { globals: { ...globals.node, ...globals.jest } },
   },
   // Frontend (React)
