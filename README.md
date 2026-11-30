@@ -16,7 +16,7 @@ Giao diện chuẩn theo bản mẫu đã duyệt: [`docs/prototype/index.html`]
 - [x] **GĐ2** — Trang Học sinh ([báo cáo](docs/reports/GD2.md))
 - [x] **GĐ3** — Trang Giáo viên, nhập điểm + Excel ([báo cáo](docs/reports/GD3.md))
 - [x] **GĐ4** — Trang Quản trị, điều chỉnh lịch ([báo cáo](docs/reports/GD4.md))
-- [ ] GĐ5 — Hoàn thiện, e2e Playwright, tài liệu (đang làm)
+- [x] **GĐ5** — Hoàn thiện, e2e Playwright, tài liệu ([báo cáo](docs/reports/GD5.md))
 - [ ] GĐ6 — App Android/iOS (Capacitor)
 
 ## Cần cài trước

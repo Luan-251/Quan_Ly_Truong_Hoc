@@ -4,7 +4,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Giai đoạn hiện tại
 
-**GĐ5 — Hoàn thiện** (GĐ2, GĐ3, GĐ4 xong — xem docs/reports/)
+**GĐ6 — App di động** (GĐ2–GĐ5 xong — xem docs/reports/)
 
 ## Checklist
 
@@ -67,7 +67,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 5.3 Playwright: cài đặt + e2e đăng nhập/đổi mật khẩu, học sinh xem TKB/điểm
 - [x] 5.4 Playwright: e2e giáo viên nhập điểm, quản trị điều chỉnh lịch; chạy trong CI
 - [x] 5.5 Tài liệu: README, docs/api.md, architecture.md, database.md cập nhật
-- [ ] 5.6 Kiểm tra cuối GĐ5, báo cáo `docs/reports/GD5.md`
+- [x] 5.6 Kiểm tra cuối GĐ5, báo cáo `docs/reports/GD5.md`
 
 ### GĐ6 — App di động (Capacitor)
 
@@ -120,4 +120,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-5.6 — Kiểm tra cuối GĐ5: lint/format/typecheck/test/build + `pnpm e2e`; chụp nhanh 3 vai trò máy tính + điện thoại; viết `docs/reports/GD5.md`; README đánh dấu GĐ5 xong; sau đó sang GĐ6 (6.1).
+6.1 — Tạo `apps/mobile` (package.json, `capacitor.config.ts`, script sao chép `apps/web/dist` vào `www`), cấu hình URL API (biến `VITE_API_URL`, app gọi API tuyệt đối thay cho proxy `/api`); thêm CORS cho origin Capacitor (`capacitor://localhost`, `http://localhost`).
