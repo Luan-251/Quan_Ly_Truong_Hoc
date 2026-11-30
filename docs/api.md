@@ -44,4 +44,58 @@ $body = '{"role":"STUDENT","username":"HS2025113","password":"saomai2026"}'
 Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/login -ContentType 'application/json' -Body $body
 ```
 
-Các route nghiệp vụ (thời khóa biểu, điểm, điểm danh…) sẽ bổ sung ở GĐ2–GĐ4.
+## Học sinh (GĐ2) — dữ liệu luôn lấy theo tài khoản đăng nhập
+
+| Phương thức | Đường dẫn                                                                                                          | Mô tả                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| GET         | `/school-years/current`                                                                                            | Năm học hiện tại: học kỳ, giờ tiết, ngày nghỉ (mọi vai trò) |
+| GET         | `/students/me`                                                                                                     | Hồ sơ học sinh                                              |
+| GET         | `/dashboard/student`                                                                                               | Số liệu trang chủ                                           |
+| GET         | `/timetable/me?from=yyyy-mm-dd&to=`                                                                                | TKB cụ thể theo ngày (tối đa 62 ngày)                       |
+| GET         | `/grades/me/options`, `/grades/me?semester=`                                                                       | Học kỳ chọn được; kết quả học kỳ / cả năm (`year:<id>`)     |
+| GET         | `/exams/me`                                                                                                        | Lịch thi (SBD, điểm khi đã thi)                             |
+| GET         | `/attendance/me` · POST `/leave-requests`                                                                          | Chuyên cần · gửi đơn xin nghỉ                               |
+| GET         | `/fees/me?schoolYearId=` · POST `/fees/me/report-transfer`                                                         | Học phí · báo đã chuyển khoản                               |
+| GET/POST    | `/reminders/me`, `/reminders/me/unread-count`, `/reminders/:id/read`, `/reminders/me/read-all`                     | Nhắc nhở                                                    |
+| GET/POST    | `/messages/contacts`, `/messages/threads`, `/messages/threads/:userId`, `/messages/unread-count`, `POST /messages` | Sổ liên lạc (HS, GV, QT)                                    |
+| GET/POST    | `/surveys/me`, `/surveys/:id/responses`                                                                            | Khảo sát (HS, GV)                                           |
+| GET         | `/news?category=`                                                                                                  | Tin tức (mọi vai trò)                                       |
+| POST/GET    | `/profile-update-requests`, `/profile-update-requests/me`                                                          | Yêu cầu cập nhật hồ sơ (HS, GV)                             |
+
+## Giáo viên (GĐ3) — chỉ lớp mình dạy / chủ nhiệm
+
+| Phương thức | Đường dẫn                                                                 | Mô tả                                                                                           |
+| ----------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| GET         | `/teachers/me` · `/dashboard/teacher`                                     | Hồ sơ + lớp dạy · trang chủ                                                                     |
+| GET         | `/timetable/teaching?from&to`                                             | Lịch dạy                                                                                        |
+| GET         | `/grade-sheets/teaching?semesterId=`                                      | Tóm tắt các bảng điểm phụ trách                                                                 |
+| GET         | `/grade-sheets/view?classId&subjectId&semesterId`                         | Xem bảng điểm (GV, QT)                                                                          |
+| PUT         | `/grade-sheets`                                                           | Lưu nháp `{ classId, subjectId, semesterId, rows: [{ studentId, regular[], midterm, final }] }` |
+| POST        | `/grade-sheets/submit`                                                    | Nộp & khóa                                                                                      |
+| GET         | `/grade-sheets/export?…&template=0/1`                                     | Xuất Excel / file mẫu (xem [excel-format.md](excel-format.md))                                  |
+| POST        | `/grade-sheets/import?…&emptyMode=keep/clear&apply=0/1`                   | Nhập Excel (multipart `file`): `apply=0` kiểm tra trước, `apply=1` ghi                          |
+| GET/PUT     | `/attendance/class?classId&date&period`                                   | Điểm danh theo ngày + tiết (0 = cả ngày, chỉ GVCN)                                              |
+| GET         | `/homeroom` · POST `/leave-requests/:id/review` · PUT `/homeroom/conduct` | Lớp chủ nhiệm, duyệt đơn, rèn luyện                                                             |
+| GET         | `/exams/proctoring`                                                       | Lịch coi thi                                                                                    |
+| POST/GET    | `/reminders` · `/reminders/sent`                                          | Gửi nhắc nhở (GV: lớp mình dạy; QT: toàn trường / khối / lớp)                                   |
+
+## Quản trị (GĐ4) — chỉ ADMIN, mọi thay đổi ghi nhật ký
+
+| Phương thức                 | Đường dẫn                                                                     | Mô tả                                                          |
+| --------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| GET                         | `/dashboard/admin`                                                            | Bảng điều khiển                                                |
+| GET/POST/PATCH/DELETE       | `/students`, `/students/:id`                                                  | Hồ sơ học sinh (xóa chỉ khi chưa có điểm/chuyên cần/học phí)   |
+| GET/POST/PATCH              | `/teachers`, `/teachers/:id` · PUT `/teachers/:id/assignments`                | Giáo viên, chủ nhiệm, phân công                                |
+| GET/PATCH                   | `/classes`, `/classes/:id` · `/subjects`, `/subjects/:id`                     | Lớp & môn                                                      |
+| GET                         | `/timetable/classes/:id?from&to`                                              | TKB một lớp                                                    |
+| PUT · POST                  | `/timetable/lessons` · `/timetable/lessons/reset`                             | Sửa tiết theo ngày (đổi, dạy bù, dời, hủy) · khôi phục         |
+| PATCH · PUT                 | `/semesters/:id` · `/periods`                                                 | Học kỳ · giờ tiết                                              |
+| POST/PATCH/DELETE           | `/holidays`, `/holidays/:id`                                                  | Ngày nghỉ & sự kiện                                            |
+| GET/POST/PATCH/DELETE       | `/courses`, `/courses/:id`                                                    | Khóa học                                                       |
+| GET · POST · POST · DELETE  | `/adjustments` · `/adjustments/preview` · `/adjustments` · `/adjustments/:id` | Điều chỉnh lịch theo ngày: xem trước, áp dụng, xóa = khôi phục |
+| GET/POST/PATCH/DELETE · PUT | `/exams`, `/exams/:id` · `/exams/:id/proctors`                                | Lịch thi, phân công coi thi                                    |
+| POST/PATCH/DELETE           | `/news`, `/news/:id`                                                          | Tin tức                                                        |
+| POST                        | `/users/:id/lock` · `/users/:id/reset-password`                               | Khóa/mở · đặt lại mật khẩu (mật khẩu tạm)                      |
+| GET                         | `/audit-logs?category=&q=&page=`                                              | Nhật ký                                                        |
+| GET · POST                  | `/grade-sheets/locked` · `/grade-sheets/unlock`                               | Bảng điểm đã khóa · mở khóa                                    |
+| GET · POST                  | `/profile-update-requests?status=` · `/profile-update-requests/:id/review`    | Duyệt yêu cầu cập nhật hồ sơ                                   |

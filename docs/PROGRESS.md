@@ -4,7 +4,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Giai đoạn hiện tại
 
-**GĐ4 — Toàn bộ trang Quản trị** (GĐ2, GĐ3 xong — xem docs/reports/)
+**GĐ5 — Hoàn thiện** (GĐ2, GĐ3, GĐ4 xong — xem docs/reports/)
 
 ## Checklist
 
@@ -58,7 +58,7 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 - [x] 4.10 API + Web: Thông báo & nhắc nhở (tin tức, nhắc nhở toàn trường)
 - [x] 4.11 API + Web: Tài khoản & phân quyền (khóa/mở, đặt lại mật khẩu)
 - [x] 4.12 API + Web: Nhật ký hoạt động + Cấu hình
-- [ ] 4.13 Kiểm tra cuối GĐ4, báo cáo `docs/reports/GD4.md`
+- [x] 4.13 Kiểm tra cuối GĐ4, báo cáo `docs/reports/GD4.md`
 
 ### GĐ5 — Hoàn thiện
 
@@ -117,4 +117,4 @@ Quy trình: xem [AUTORUN.md](AUTORUN.md). Yêu cầu gốc: [PROMPT.md](../PROMP
 
 ## Bước tiếp theo
 
-4.13 — Kiểm tra cuối GĐ4: lint/format/typecheck/test/build; chụp /qt/* máy tính + điện thoại; báo cáo `docs/reports/GD4.md`; README thêm "Thử nhanh GĐ4"; cập nhật docs/api.md danh sách endpoint; tắt dev server.
+5.1 — Rà soát responsive tất cả trang (điện thoại 390px / máy tính bảng 768px / máy tính): thẻ số liệu 1 cột quá dài, trang điểm danh dài; chia nhỏ gói JS bằng React.lazy trong `apps/web/src/app/router.tsx`.

@@ -15,7 +15,7 @@ Giao diện chuẩn theo bản mẫu đã duyệt: [`docs/prototype/index.html`]
 - [x] **GĐ1** — Khung monorepo, công cụ chất lượng, CI, Docker, schema + seed, đăng nhập + phân quyền, layout + sidebar theo vai trò, theme Tối/Sáng
 - [x] **GĐ2** — Trang Học sinh ([báo cáo](docs/reports/GD2.md))
 - [x] **GĐ3** — Trang Giáo viên, nhập điểm + Excel ([báo cáo](docs/reports/GD3.md))
-- [ ] GĐ4 — Trang Quản trị (điều chỉnh lịch)
+- [x] **GĐ4** — Trang Quản trị, điều chỉnh lịch ([báo cáo](docs/reports/GD4.md))
 - [ ] GĐ5 — Hoàn thiện, e2e Playwright, tài liệu
 - [ ] GĐ6 — App Android/iOS (Capacitor)
 
@@ -105,7 +105,17 @@ học phí, khảo sát. Mọi học sinh khác có mã dạng `HS2026xxx` (kh�
 5. **Điểm danh** (chọn ngày, tiết), **Lớp chủ nhiệm** (duyệt đơn xin nghỉ, rèn luyện), **Gửi nhắc nhở** cho lớp 11A3 →
    đăng nhập `HS2025113` thấy nhắc nhở mới.
 
-Các trang Quản trị hiện là trang “đang xây dựng” — sẽ làm ở GĐ4.
+## Thử nhanh Giai đoạn 4 (Quản trị)
+
+Đăng nhập `admin.phuc` rồi thử:
+
+1. **Bảng điều khiển**: số liệu, điều chỉnh trong tuần, yêu cầu cập nhật hồ sơ chờ duyệt, hoạt động gần đây.
+2. **Năm học & khóa học → Điều chỉnh lịch theo ngày**: chọn ngày (thử Chủ nhật → báo lỗi) → phạm vi → buổi →
+   loại (VD _Rút ngắn còn 35 phút_) → lý do, người phụ trách → xem bảng giờ trước → sau → _Áp dụng_.
+   Mở **Thời khóa biểu & buổi học** để thấy tiết đã đổi; _Xóa_ điều chỉnh → TKB trở lại như cũ.
+3. **Thời khóa biểu & buổi học**: bấm một tiết → đổi trạng thái _Hủy_ / _Dạy bù_ / dời sang ô khác → _Lưu_; _Khôi phục gốc_.
+4. **Hồ sơ học sinh** (thêm HS → nhận mật khẩu tạm), **Giáo viên** (phân công lớp), **Lớp & môn**, **Lịch thi**,
+   **Thông báo & nhắc nhở**, **Tài khoản** (khóa / đặt lại mật khẩu), **Nhật ký hoạt động**, **Cấu hình** (mở khóa bảng điểm).
 
 ## Lệnh thường dùng
 
